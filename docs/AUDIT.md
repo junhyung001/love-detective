@@ -48,3 +48,7 @@
 ## 8 · Final Audit
 
 수정 후 make verify를 다시 실행했다. Node 32건과 JUnit 2건, 임시 검수본 무결성, 빌드·DB·브라우저 검사가 통과했다. make dev 두 포트와 정상 종료·make down을 확인했다. 계획 41건 중 P0 32건은 출시 작업까지 연결된다. 원본 입력·환경·빌드·로그·도구 바이너리 제외와 명세 링크를 확인했다. 검증된 표본은 서비스 기능·운영 시험을 대신하지 않는다. 독립 검수와 공개 승인은 소유자에게 남긴다. 상세 범위는 [보고서](../HARNESS_REPORT.md)에 기록했다.
+
+### PR #2 원격 검증 보완
+
+[첫 실행](https://github.com/junhyung001/love-detective/actions/runs/48983571859)은 실제 이슈 선행 검사·설치·Node 32건 후 Spring Boot 플러그인 해석에서 실패했다. 단일 MavenRepo만 검색됐으며 HTTP 실패 코드는 로그에 없다. 로컬에서는 같은 POM을 Central·Google 미러·Plugin Portal 세 경로 모두에서 HTTP 200으로 확인했다. [Google의 Maven Central 미러 구성](https://docs.cloud.google.com/docs/buildpacks/java)을 참조해 의존성 저장소를 settings.gradle에서 통합하고 플러그인에는 Gradle Plugin Portal도 허용했다. 버전과 테스트는 그대로 유지한다. 최종 결과는 PR의 최신 커밋 체크에 귀속한다.

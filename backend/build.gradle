@@ -6,7 +6,6 @@ plugins {
 group = 'dev.lovedetective'
 version = '0.1.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-repositories { mavenCentral() }
 
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)

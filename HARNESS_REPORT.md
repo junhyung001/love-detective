@@ -38,7 +38,7 @@
 |`make dev`, `make down`|PASS. 5173 화면과 18080 health, 정상 종료. 로컬 DB 볼륨 유지.|
 |`npm audit --audit-level=high`|실행 시점 npm 보고 0건. 전체 보안 감사 범위와 다르다.|
 
-위 표는 PR 생성 전 로컬 검증 기록이다. PR별 원격 검사 상태는 [Actions](https://github.com/junhyung001/love-detective/actions/workflows/ci.yml)에서 해당 SHA로 확인한다. CI 실패 시 병합하지 않는다. 저장소의 필수 검사 강제 설정은 변경하지 않았다.
+위 표는 로컬 검증 기록이다. [PR #2](https://github.com/junhyung001/love-detective/pull/2)의 첫 CI는 Spring Boot 플러그인 해석에서 실패했다. 세 저장소의 POM 응답을 대조하고 Maven Central 미러와 Gradle Plugin Portal을 추가했다. 후속 원격 검사 상태는 [Actions](https://github.com/junhyung001/love-detective/actions/workflows/ci.yml)에서 해당 SHA로 확인한다. CI 실패 시 병합하지 않는다. 저장소의 필수 검사 강제 설정은 변경하지 않았다.
 
 ## 발견과 수정
 
