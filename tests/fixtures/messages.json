@@ -1,0 +1,150 @@
+{
+  "Session": {
+    "csrfToken": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "state": {
+      "revision": 2,
+      "serverTimeMs": 1800000000000,
+      "activity": "IDLE"
+    }
+  },
+  "Join": {
+    "code": "012345"
+  },
+  "Leave": {
+    "gameId": null
+  },
+  "Investigation": {
+    "x": 0.1,
+    "y": 0.2
+  },
+  "Submission": {
+    "answerId": "b",
+    "evidenceIds": [
+      "clue-01"
+    ]
+  },
+  "Queued": {
+    "revision": 2,
+    "serverTimeMs": 1800000000000,
+    "activity": "QUEUED",
+    "ticketId": "00000000-0000-4000-8000-000000000004",
+    "queuedAtMs": 1800000000000,
+    "expiresAtMs": 1800000060000
+  },
+  "Room": {
+    "revision": 2,
+    "serverTimeMs": 1800000000000,
+    "roomId": "00000000-0000-4000-8000-000000000002",
+    "seat": "A",
+    "activity": "ROOM",
+    "status": "WAITING",
+    "code": "012345",
+    "opponentConnected": false,
+    "expiresAtMs": 1800000300000
+  },
+  "Playing": {
+    "revision": 2,
+    "serverTimeMs": 1800000000000,
+    "roomId": "00000000-0000-4000-8000-000000000002",
+    "seat": "A",
+    "gameId": "00000000-0000-4000-8000-000000000001",
+    "mode": "FRIEND",
+    "activity": "PLAYING",
+    "startedAtMs": 1799999999000,
+    "deadlineMs": 1800000179000,
+    "puzzle": {
+      "caseId": "case-0000",
+      "version": 1,
+      "title": "합성 계약 표본",
+      "description": "구조 검사 전용. 배포 금지.",
+      "imageUrl": "/cases/case-0000-v1.webp",
+      "maxTurns": 10,
+      "answers": [
+        {
+          "answerId": "a",
+          "text": "예시 a"
+        },
+        {
+          "answerId": "b",
+          "text": "예시 b"
+        },
+        {
+          "answerId": "c",
+          "text": "예시 c"
+        }
+      ]
+    },
+    "self": {
+      "remainingTurns": 9,
+      "submitted": false,
+      "discovered": [
+        {
+          "clueId": "clue-01",
+          "x": 0.1,
+          "y": 0.2,
+          "hint": "SYNTHETIC_LOCKED_1"
+        }
+      ]
+    },
+    "opponent": {
+      "remainingTurns": 10,
+      "submitted": false,
+      "connected": true
+    }
+  },
+  "Finished": {
+    "revision": 2,
+    "serverTimeMs": 1800000000000,
+    "roomId": "00000000-0000-4000-8000-000000000002",
+    "seat": "A",
+    "gameId": "00000000-0000-4000-8000-000000000001",
+    "mode": "FRIEND",
+    "activity": "FINISHED",
+    "rematchUntilMs": 1800000030000,
+    "selfAgreed": false,
+    "opponentAgreed": false,
+    "opponentConnected": true
+  },
+  "Result": {
+    "gameId": "00000000-0000-4000-8000-000000000001",
+    "caseId": "case-0000",
+    "version": 1,
+    "reason": "ALL_SUBMITTED",
+    "winner": "B",
+    "A": {
+      "grade": "CORRECT",
+      "usedTurns": 2,
+      "elapsedMs": 20000
+    },
+    "B": {
+      "grade": "PERFECT",
+      "usedTurns": 7,
+      "elapsedMs": 90000
+    },
+    "solution": {
+      "correctAnswerId": "b",
+      "keyClueIds": [
+        "clue-01",
+        "clue-02"
+      ],
+      "explanation": "SYNTHETIC_PRIVATE_EXPLANATION"
+    }
+  },
+  "Notification": {
+    "eventId": "00000000-0000-4000-8000-000000000002",
+    "type": "game.progressed.v1",
+    "revision": 2,
+    "occurredAtMs": 1800000000000
+  },
+  "Event": {
+    "v": 1,
+    "eventId": "00000000-0000-4000-8000-000000000002",
+    "name": "game_started",
+    "visitId": "00000000-0000-4000-8000-000000000003",
+    "occurredAtMs": 1800000000000,
+    "gameId": "00000000-0000-4000-8000-000000000001",
+    "seat": "A",
+    "source": "SERVER",
+    "mode": "FRIEND"
+  }
+}

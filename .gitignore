@@ -1,0 +1,23 @@
+# Private planning input, local configuration and unpublished content
+PROJECT_CONTEXT.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+content/*
+!content/AGENTS.md
+!content/PIPELINE.md
+private/
+*.log
+.DS_Store
+.idea/
+.vscode/
+.gradle/
+build/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.tmp/

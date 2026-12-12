@@ -1,0 +1,442 @@
+roles:
+  Backend: backend/
+  Frontend: frontend/
+  Content: content/
+  Lead: docs/ harness/ .github/
+  QA: tests/
+  Reviewer: read-only
+  Owner: human-only
+tasks:
+  - id: PL-01
+    title: 규칙·계약 기준 확정
+    day: 18
+    priority: P0
+    hours: 1
+    role: Lead
+    needs: []
+    req: F5
+    accept: 소유자가 B 승리·동률·유예·수집 기본안을 검토하고 변경분에 계약 검사 통과
+  - id: OP-01
+    title: 출시 환경 사전 검토
+    day: 18
+    priority: P0
+    hours: 2
+    role: Lead
+    needs:
+      - PL-01
+    req: N4
+    accept: 도메인·IPv6·DB·지표·무료 한도·복원 경로와 승인 필요 비용을 기록하고 불가 경로를 차단
+  - id: BE-01
+    title: 게스트·세션 보안
+    day: 18
+    priority: P0
+    hours: 3
+    role: Backend
+    needs:
+      - PL-01
+    req: F1
+    accept: 발급·복원·만료·CSRF·다중 탭·잘못된 Origin 회귀 시험 통과
+  - id: FE-01
+    title: 홈과 세션 흐름
+    day: 18
+    priority: P0
+    hours: 2
+    role: Frontend
+    needs:
+      - PL-01
+    req: F1
+    accept: 홈·복원·대기/만료 UI가 상태 예시와 일치하고 비밀값 저장 없음
+  - id: CT-01
+    title: 파일럿 2건
+    day: 18
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - PL-01
+    req: F8
+    accept: 서로 다른 가상 사건 2건을 비공개로 검수하고 소요시간과 체크섬 기록
+  - id: BE-02
+    title: 버전 적재와 공개 투영
+    day: 19
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-01
+      - CT-01
+    req: N2
+    accept: PG 무결성·승인 버전 고정·초기 DTO 비공개 필드 부재 검증
+  - id: BE-03
+    title: 공통 게임 상태
+    day: 19
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-02
+    req: N1
+    accept: 같은 사건과 마감·두 좌석·개인 스냅샷·revision·만기 전이 시험 통과
+  - id: BE-04
+    title: 사진 조사와 10턴
+    day: 19
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-03
+    req: F4
+    accept: 100개 경합·재조사·배경·0턴·타인 접근에서 차감 불변식 통과
+  - id: FE-02
+    title: 사진과 발견 표시
+    day: 19
+    priority: P0
+    hours: 2
+    role: Frontend
+    needs:
+      - FE-01
+    req: N3
+    accept: 확대·회전·레터박스·키보드와 중복 탭을 360px 및 데스크톱에서 확인
+  - id: CT-02
+    title: 누적 8건
+    day: 19
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - CT-01
+    req: F8
+    accept: 누적 8건의 구조·화상·논리와 승인 증빙 확인
+  - id: BE-05
+    title: 제출과 승패
+    day: 20
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-03
+      - BE-04
+    req: F5
+    accept: 핵심 1/2개·B 승리·같은 등급 횟수·시간·동시·마감 시험 통과
+  - id: BE-06
+    title: 친구 방과 시작
+    day: 20
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-01
+      - BE-03
+    req: F2
+    accept: 선행 0·코드 충돌·동시 입장·정원·시작과 이탈 경합 확인
+  - id: BE-07
+    title: 개인 STOMP·동기화
+    day: 20
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-06
+    req: N2
+    accept: CONNECT·SUBSCRIBE·SEND·유실·역전·세대별 차단 시험 통과
+  - id: FE-03
+    title: 친구 초대와 알림
+    day: 20
+    priority: P0
+    hours: 2
+    role: Frontend
+    needs:
+      - FE-01
+      - BE-07
+    req: F2
+    accept: 링크·호스트 시작·상대 턴과 제출 상태·재조회가 두 세션에서 일치
+  - id: CT-03
+    title: 누적 14건
+    day: 20
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - CT-02
+    req: F8
+    accept: 누적 14건 사람 검수 및 버전 목록 대조
+  - id: BE-08
+    title: 랜덤 매칭과 취소
+    day: 21
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-07
+    req: F3
+    accept: 중복·자기 매칭 0건, 티켓당 종료 1건, 취소·만기 회수 확인
+  - id: BE-09
+    title: 복구·기권·마감
+    day: 21
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-05
+      - BE-07
+    req: F6
+    accept: 세대 역전·15초·양측 이탈·마감 동시성·재시작 시험 통과
+  - id: BE-10
+    title: 결과 보존과 재시도
+    day: 21
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-05
+      - BE-02
+    req: N5
+    accept: 커밋 응답 유실·재시작 후 1게임 2좌석, pending 조기 삭제 0건
+  - id: FE-04
+    title: 대기·제출·연결 복구
+    day: 21
+    priority: P0
+    hours: 2
+    role: Frontend
+    needs:
+      - FE-02
+      - FE-03
+      - BE-08
+    req: F3
+    accept: 취소 역전·증거 1~2개·제출 후 대기·새로고침·재동기화 확인
+  - id: CT-04
+    title: 누적 20건
+    day: 21
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - CT-03
+    req: F8
+    accept: 누적 20건 검수, 목표 미달 위험과 남은 시간 재산정
+  - id: BE-11
+    title: 결과 공개와 재대결
+    day: 22
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - BE-09
+      - BE-10
+      - BE-08
+    req: F6
+    accept: 비참여·진행 중 결과 거부, 동의 2개로 새 ID와 다른 사건 1회
+  - id: FE-05
+    title: 결과·공유·응원
+    day: 22
+    priority: P0
+    hours: 2
+    role: Frontend
+    needs:
+      - BE-11
+      - FE-04
+    req: F7
+    accept: 시간·횟수·등급·해설 표시, 재대결·이탈·무정보 공유·무료 동등성 확인
+  - id: OP-02
+    title: 성능 계측과 집계
+    day: 22
+    priority: P0
+    hours: 2
+    role: Backend
+    needs:
+      - OP-01
+      - BE-10
+    req: F9
+    accept: JVM·Redis·게임 지표와 PG 단위별 분모 확인, 수집 중단에도 게임 진행
+  - id: FE-06
+    title: 동의한 UI 행동
+    day: 22
+    priority: P0
+    hours: 1
+    role: Frontend
+    needs:
+      - FE-05
+      - OP-01
+    req: F9
+    accept: 동의 전 전송 0건, 허용 이벤트만 시험 속성에서 확인, 클릭과 송금 분리
+  - id: CT-05
+    title: 누적 26건
+    day: 22
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - CT-04
+    req: F8
+    accept: 누적 26건 공개 후보와 사람 승인 대조
+  - id: CT-06
+    title: 30건 묶음 확정
+    day: 23
+    priority: P0
+    hours: 2
+    role: Content
+    needs:
+      - CT-05
+    req: F8
+    accept: release-pack 통과와 이미지별 수동 승인, 정적 공개물에 원본 없음
+  - id: QA-01
+    title: 두 모드 E2E와 모바일
+    day: 23
+    priority: P0
+    hours: 2
+    role: QA
+    needs:
+      - BE-11
+      - FE-06
+      - OP-02
+    req: F6
+    accept: 두 독립 브라우저로 결과·재대결까지, 실기기 터치·재접속 통과
+  - id: QA-02
+    title: 권한·경합·장애 인수
+    day: 23
+    priority: P0
+    hours: 2
+    role: QA
+    needs:
+      - BE-11
+      - BE-10
+      - FE-05
+    req: N1
+    accept: 보안·경합 행렬 전부 통과, 비공개 유출 0건과 복구 증거 확보
+  - id: OP-03
+    title: 승인된 환경 리허설
+    day: 23
+    priority: P0
+    hours: 2
+    role: Lead
+    needs:
+      - OP-01
+      - OP-02
+    req: N4
+    accept: 실비·TLS·메모리·이전 버전 복원·대시보드 수신·무료 한도 증빙
+  - id: QA-03
+    title: 혼합 부하와 한도
+    day: 23
+    priority: P0
+    hours: 2
+    role: QA
+    needs:
+      - QA-01
+      - QA-02
+      - OP-03
+    req: N4
+    accept: 100연결 곡선·p95·5xx·RSS·복구·입장 제한 실측, 미달 시 보류
+  - id: RL-01
+    title: 후보 SHA 최종 검토
+    day: 24
+    priority: P0
+    hours: 2
+    role: Reviewer
+    needs:
+      - QA-03
+      - CT-06
+    req: N6
+    accept: 전체 CI·회귀·비밀·비용·콘텐츠·롤백과 출시 체크리스트 근거 첨부
+  - id: RL-02
+    title: 출시 결정과 확인
+    day: 24
+    priority: P0
+    hours: 2
+    role: Owner
+    needs:
+      - RL-01
+    req: N6
+    accept: 사람 승인과 공개 후 두 모드·지표 스모크 또는 NO-GO 사유 기록
+  - id: MK-01
+    title: 인스타그램 유입 검토
+    day: 24
+    priority: P1
+    hours: 1
+    role: Lead
+    needs:
+      - RL-02
+    req: F9
+    accept: 공개 승인 후 스포일러 없는 문구·홈 유입·캠페인 집계 기준 검수
+  - id: OP-04
+    title: 장애와 비용 점검
+    day: 25
+    priority: P1
+    hours: 2
+    role: Lead
+    needs:
+      - RL-02
+    req: N5
+    accept: 오류·저장 대기·실제 사용량 검토 또는 보류 원인 재점검
+  - id: QA-04
+    title: 집계 검산
+    day: 26
+    priority: P1
+    hours: 2
+    role: QA
+    needs:
+      - OP-04
+    req: F9
+    accept: 시작·종료·매칭 분모와 누락/중복률을 원장 표본과 비교
+  - id: FE-07
+    title: 모바일 이탈 개선
+    day: 27
+    priority: P1
+    hours: 2
+    role: Frontend
+    needs:
+      - QA-04
+    req: N3
+    accept: 재현된 이탈 1건에 대한 수정 전후 실기기 증거 또는 변경 없음 기록
+  - id: BE-12
+    title: 경합·지연 재점검
+    day: 28
+    priority: P1
+    hours: 2
+    role: Backend
+    needs:
+      - QA-04
+    req: N1
+    accept: 병목 한 곳의 개선 전후 비교 또는 유지 근거
+  - id: OP-05
+    title: 메모리와 비용 조정
+    day: 29
+    priority: P1
+    hours: 2
+    role: Lead
+    needs:
+      - BE-12
+    req: N4
+    accept: 기준선 대비 RSS·시계열·무료 한도 전망과 임계치 확인
+  - id: CT-07
+    title: 콘텐츠 검토
+    day: 30
+    priority: P1
+    hours: 2
+    role: Content
+    needs:
+      - CT-06
+      - QA-04
+    req: F8
+    accept: 오답 편중 사건을 확인하고 재검수·중단 근거 기록
+  - id: RL-03
+    title: 인수와 마무리
+    day: 31
+    priority: P1
+    hours: 2
+    role: Owner
+    needs:
+      - FE-07
+      - OP-05
+      - CT-07
+    req: N6
+    accept: 운영 기록·유지보수 담당·미해결 이슈·복원 절차와 월 예산 재확인
+  - id: CT-08
+    title: 장기 1,000건 계획
+    day: null
+    priority: P2
+    hours: null
+    role: Content
+    needs:
+      - RL-03
+    req: F8
+    accept: 버전별 검수 속도·수정 비용·정적 용량·DB 용량을 배치별 추정

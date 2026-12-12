@@ -1,0 +1,137 @@
+[
+  {
+    "scenario": "owner-example",
+    "reason": "ALL_SUBMITTED",
+    "A": {
+      "grade": "CORRECT",
+      "usedTurns": 2,
+      "elapsedMs": 20000
+    },
+    "B": {
+      "grade": "PERFECT",
+      "usedTurns": 7,
+      "elapsedMs": 90000
+    },
+    "winner": "B"
+  },
+  {
+    "scenario": "same-grade-turns-first",
+    "reason": "ALL_SUBMITTED",
+    "A": {
+      "grade": "PERFECT",
+      "usedTurns": 4,
+      "elapsedMs": 90000
+    },
+    "B": {
+      "grade": "PERFECT",
+      "usedTurns": 5,
+      "elapsedMs": 20000
+    },
+    "winner": "A"
+  },
+  {
+    "scenario": "same-turns-compare-ms",
+    "reason": "ALL_SUBMITTED",
+    "A": {
+      "grade": "CORRECT",
+      "usedTurns": 1,
+      "elapsedMs": 20501
+    },
+    "B": {
+      "grade": "CORRECT",
+      "usedTurns": 1,
+      "elapsedMs": 20500
+    },
+    "winner": "B"
+  },
+  {
+    "scenario": "same-ms",
+    "reason": "ALL_SUBMITTED",
+    "A": {
+      "grade": "CORRECT",
+      "usedTurns": 1,
+      "elapsedMs": 20500
+    },
+    "B": {
+      "grade": "CORRECT",
+      "usedTurns": 1,
+      "elapsedMs": 20500
+    },
+    "winner": "DRAW"
+  },
+  {
+    "scenario": "both-wrong",
+    "reason": "ALL_SUBMITTED",
+    "A": {
+      "grade": "WRONG",
+      "usedTurns": 5,
+      "elapsedMs": 2000
+    },
+    "B": {
+      "grade": "WRONG",
+      "usedTurns": 2,
+      "elapsedMs": 1000
+    },
+    "winner": "DRAW"
+  },
+  {
+    "scenario": "no-correct-at-timeout",
+    "reason": "TIMEOUT",
+    "A": {
+      "grade": "WRONG",
+      "usedTurns": 2,
+      "elapsedMs": 1000
+    },
+    "B": {
+      "grade": "UNSUBMITTED",
+      "usedTurns": 0,
+      "elapsedMs": null
+    },
+    "winner": "DRAW"
+  },
+  {
+    "scenario": "correct-at-zero-turns",
+    "reason": "TIMEOUT",
+    "A": {
+      "grade": "CORRECT",
+      "usedTurns": 10,
+      "elapsedMs": 179999
+    },
+    "B": {
+      "grade": "UNSUBMITTED",
+      "usedTurns": 8,
+      "elapsedMs": null
+    },
+    "winner": "A"
+  },
+  {
+    "scenario": "opponent-left",
+    "reason": "FORFEIT",
+    "A": {
+      "grade": "FORFEIT",
+      "usedTurns": 5,
+      "elapsedMs": null
+    },
+    "B": {
+      "grade": "UNSUBMITTED",
+      "usedTurns": 0,
+      "elapsedMs": null
+    },
+    "winner": "B"
+  },
+  {
+    "scenario": "simultaneous-forfeit",
+    "reason": "BOTH_FORFEIT",
+    "A": {
+      "grade": "FORFEIT",
+      "usedTurns": 3,
+      "elapsedMs": null
+    },
+    "B": {
+      "grade": "FORFEIT",
+      "usedTurns": 1,
+      "elapsedMs": null
+    },
+    "winner": "DRAW"
+  }
+]

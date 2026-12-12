@@ -1,0 +1,5 @@
+pluginManagement {
+    repositories { mavenCentral() }
+}
+
+rootProject.name = 'love-detective'

@@ -1,0 +1,1155 @@
+openapi: 3.1.0
+info:
+  title: Love Detective HTTP
+  version: 1.0.0
+  description: Design only. See PROTOCOL.md for time, retries, Origin and no-store.
+servers:
+  - url: https://api.example.test/v1
+paths:
+  /session:
+    post:
+      operationId: openSession
+      summary: 게스트 발급 또는 복원
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Client"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+          headers:
+            Set-Cookie:
+              description: __Host-love; Path=/; Secure; HttpOnly; SameSite=Strict
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/E400"
+        "403":
+          $ref: "#/components/responses/E403"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /state:
+    get:
+      operationId: readState
+      summary: 본인 활동과 개인 스냅샷
+      security:
+        - guest: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /rooms:
+    post:
+      operationId: createRoom
+      summary: 친구 방 생성
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/Idempotency"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /rooms/join:
+    post:
+      operationId: joinRoom
+      summary: 초대 코드 입장
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/Idempotency"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Join"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /rooms/{roomId}/start:
+    post:
+      operationId: startRoom
+      summary: 호스트가 시작
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/roomId"
+        - $ref: "#/components/parameters/Idempotency"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /rooms/{roomId}/leave:
+    post:
+      operationId: leaveRoom
+      summary: 방 나가기 또는 현재 판 기권
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/roomId"
+        - $ref: "#/components/parameters/Idempotency"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Leave"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /matching:
+    post:
+      operationId: enqueue
+      summary: 랜덤 대기 또는 즉시 매칭
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/Idempotency"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /matching/{ticketId}:
+    delete:
+      operationId: cancelTicket
+      summary: 대기 티켓 취소
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/ticketId"
+        - $ref: "#/components/parameters/Idempotency"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /games/{gameId}/investigations:
+    post:
+      operationId: investigate
+      summary: 좌표 조사
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/gameId"
+        - $ref: "#/components/parameters/Idempotency"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Investigation"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /games/{gameId}/submissions:
+    post:
+      operationId: submit
+      summary: 결론과 증거 1~2개 제출
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/gameId"
+        - $ref: "#/components/parameters/Idempotency"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Submission"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "422":
+          $ref: "#/components/responses/E422"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /games/{gameId}/result:
+    get:
+      operationId: readResult
+      summary: 종료한 게임의 참여자 전용 결과
+      security:
+        - guest: []
+      parameters:
+        - $ref: "#/components/parameters/gameId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Result"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+  /games/{gameId}/rematch:
+    post:
+      operationId: acceptRematch
+      summary: 재대결 동의
+      security:
+        - guest: []
+          csrf: []
+      parameters:
+        - $ref: "#/components/parameters/gameId"
+        - $ref: "#/components/parameters/Idempotency"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/State"
+        "400":
+          $ref: "#/components/responses/E400"
+        "401":
+          $ref: "#/components/responses/E401"
+        "403":
+          $ref: "#/components/responses/E403"
+        "404":
+          $ref: "#/components/responses/E404"
+        "409":
+          $ref: "#/components/responses/E409"
+        "429":
+          $ref: "#/components/responses/E429"
+        "500":
+          $ref: "#/components/responses/E500"
+        "503":
+          $ref: "#/components/responses/E503"
+components:
+  securitySchemes:
+    guest:
+      type: apiKey
+      in: cookie
+      name: __Host-love
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  parameters:
+    Idempotency:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Client:
+      name: X-Love-Client
+      in: header
+      required: true
+      schema:
+        const: web-v1
+    roomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ticketId:
+      name: ticketId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    gameId:
+      name: gameId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    E400:
+      description: INVALID_REQUEST
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - INVALID_REQUEST
+              traceId:
+                type: string
+                format: uuid
+    E401:
+      description: SESSION_REQUIRED
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - SESSION_REQUIRED
+              traceId:
+                type: string
+                format: uuid
+    E403:
+      description: FORBIDDEN
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - FORBIDDEN
+              traceId:
+                type: string
+                format: uuid
+    E404:
+      description: NOT_FOUND
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - NOT_FOUND
+              traceId:
+                type: string
+                format: uuid
+    E409:
+      description: STATE_CONFLICT / TURNS_EXHAUSTED / ALREADY_SUBMITTED / GAME_CLOSED / IDEMPOTENCY_CONFLICT
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - STATE_CONFLICT
+                  - TURNS_EXHAUSTED
+                  - ALREADY_SUBMITTED
+                  - GAME_CLOSED
+                  - IDEMPOTENCY_CONFLICT
+              traceId:
+                type: string
+                format: uuid
+    E422:
+      description: INVALID_SELECTION
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - INVALID_SELECTION
+              traceId:
+                type: string
+                format: uuid
+    E429:
+      description: RATE_LIMITED
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - RATE_LIMITED
+              traceId:
+                type: string
+                format: uuid
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 3600
+    E500:
+      description: INTERNAL_ERROR
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - INTERNAL_ERROR
+              traceId:
+                type: string
+                format: uuid
+    E503:
+      description: UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - UNAVAILABLE
+              traceId:
+                type: string
+                format: uuid
+  schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+        - csrfToken
+        - state
+      properties:
+        csrfToken:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{43}$
+        state:
+          $ref: "#/components/schemas/State"
+    State:
+      oneOf:
+        - $ref: "#/components/schemas/Idle"
+        - $ref: "#/components/schemas/Queued"
+        - $ref: "#/components/schemas/Room"
+        - $ref: "#/components/schemas/Playing"
+        - $ref: "#/components/schemas/Finished"
+    Idle:
+      type: object
+      additionalProperties: false
+      required:
+        - activity
+        - revision
+        - serverTimeMs
+      properties:
+        activity:
+          const: IDLE
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        serverTimeMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Queued:
+      type: object
+      additionalProperties: false
+      required:
+        - activity
+        - revision
+        - serverTimeMs
+        - ticketId
+        - queuedAtMs
+        - expiresAtMs
+      properties:
+        activity:
+          const: QUEUED
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        serverTimeMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        ticketId:
+          type: string
+          format: uuid
+        queuedAtMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        expiresAtMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Room:
+      type: object
+      additionalProperties: false
+      required:
+        - activity
+        - revision
+        - serverTimeMs
+        - roomId
+        - seat
+        - code
+        - status
+        - opponentConnected
+        - expiresAtMs
+      properties:
+        activity:
+          const: ROOM
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        serverTimeMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        roomId:
+          type: string
+          format: uuid
+        seat:
+          type: string
+          enum:
+            - A
+            - B
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        status:
+          type: string
+          enum:
+            - WAITING
+            - READY
+        opponentConnected:
+          type: boolean
+        expiresAtMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    Playing:
+      type: object
+      additionalProperties: false
+      required:
+        - activity
+        - revision
+        - serverTimeMs
+        - roomId
+        - seat
+        - gameId
+        - mode
+        - startedAtMs
+        - deadlineMs
+        - puzzle
+        - self
+        - opponent
+      properties:
+        activity:
+          const: PLAYING
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        serverTimeMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        roomId:
+          type: string
+          format: uuid
+        seat:
+          type: string
+          enum:
+            - A
+            - B
+        gameId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+            - FRIEND
+            - RANDOM
+        startedAtMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        deadlineMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        puzzle:
+          $ref: "#/components/schemas/PublicCase"
+        self:
+          $ref: "#/components/schemas/SelfProgress"
+        opponent:
+          $ref: "#/components/schemas/OpponentProgress"
+    Finished:
+      type: object
+      additionalProperties: false
+      required:
+        - activity
+        - revision
+        - serverTimeMs
+        - roomId
+        - seat
+        - gameId
+        - mode
+        - rematchUntilMs
+        - selfAgreed
+        - opponentAgreed
+        - opponentConnected
+      properties:
+        activity:
+          const: FINISHED
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        serverTimeMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        roomId:
+          type: string
+          format: uuid
+        seat:
+          type: string
+          enum:
+            - A
+            - B
+        gameId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+            - FRIEND
+            - RANDOM
+        rematchUntilMs:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: "null"
+        selfAgreed:
+          type: boolean
+        opponentAgreed:
+          type: boolean
+        opponentConnected:
+          type: boolean
+    PublicCase:
+      type: object
+      additionalProperties: false
+      required:
+        - caseId
+        - version
+        - title
+        - description
+        - imageUrl
+        - maxTurns
+        - answers
+      properties:
+        caseId:
+          type: string
+          pattern: ^case-[0-9]{4}$
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        description:
+          type: string
+          minLength: 1
+          maxLength: 600
+          pattern: \S
+        imageUrl:
+          type: string
+          pattern: ^/cases/case-[0-9]{4}-v[1-9][0-9]*\.webp$
+        maxTurns:
+          const: 10
+        answers:
+          type: array
+          minItems: 3
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Answer"
+    Answer:
+      type: object
+      additionalProperties: false
+      required:
+        - answerId
+        - text
+      properties:
+        answerId:
+          type: string
+          pattern: ^[a-c]$
+        text:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+    SelfProgress:
+      type: object
+      additionalProperties: false
+      required:
+        - remainingTurns
+        - submitted
+        - discovered
+      properties:
+        remainingTurns:
+          type: integer
+          minimum: 0
+          maximum: 10
+        submitted:
+          type: boolean
+        discovered:
+          type: array
+          minItems: 0
+          maxItems: 10
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Discovered"
+    Discovered:
+      type: object
+      additionalProperties: false
+      required:
+        - clueId
+        - x
+        - y
+        - hint
+      properties:
+        clueId:
+          type: string
+          pattern: ^clue-(0[1-9]|1[0-9]|20)$
+        x:
+          type: number
+          minimum: 0
+          maximum: 1
+        y:
+          type: number
+          minimum: 0
+          maximum: 1
+        hint:
+          type: string
+          minLength: 1
+          maxLength: 280
+          pattern: \S
+    OpponentProgress:
+      type: object
+      additionalProperties: false
+      required:
+        - remainingTurns
+        - submitted
+        - connected
+      properties:
+        remainingTurns:
+          type: integer
+          minimum: 0
+          maximum: 10
+        submitted:
+          type: boolean
+        connected:
+          type: boolean
+    Join:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+    Leave:
+      type: object
+      additionalProperties: false
+      required:
+        - gameId
+      properties:
+        gameId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: "null"
+    Investigation:
+      type: object
+      additionalProperties: false
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: number
+          minimum: 0
+          maximum: 1
+        y:
+          type: number
+          minimum: 0
+          maximum: 1
+    Submission:
+      type: object
+      additionalProperties: false
+      required:
+        - answerId
+        - evidenceIds
+      properties:
+        answerId:
+          type: string
+          pattern: ^[a-c]$
+        evidenceIds:
+          type: array
+          minItems: 1
+          maxItems: 2
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^clue-(0[1-9]|1[0-9]|20)$
+    Result:
+      type: object
+      additionalProperties: false
+      required:
+        - gameId
+        - caseId
+        - version
+        - reason
+        - winner
+        - A
+        - B
+        - solution
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        caseId:
+          type: string
+          pattern: ^case-[0-9]{4}$
+        version:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        reason:
+          type: string
+          enum:
+            - ALL_SUBMITTED
+            - TIMEOUT
+            - FORFEIT
+            - BOTH_FORFEIT
+        winner:
+          type: string
+          enum:
+            - A
+            - B
+            - DRAW
+        A:
+          $ref: "#/components/schemas/Standing"
+        B:
+          $ref: "#/components/schemas/Standing"
+        solution:
+          $ref: "#/components/schemas/Solution"
+    Standing:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - grade
+            - usedTurns
+            - elapsedMs
+          properties:
+            grade:
+              type: string
+              enum:
+                - PERFECT
+            usedTurns:
+              type: integer
+              minimum: 2
+              maximum: 10
+            elapsedMs:
+              type: integer
+              minimum: 0
+              maximum: 179999
+        - type: object
+          additionalProperties: false
+          required:
+            - grade
+            - usedTurns
+            - elapsedMs
+          properties:
+            grade:
+              type: string
+              enum:
+                - CORRECT
+                - WRONG
+            usedTurns:
+              type: integer
+              minimum: 1
+              maximum: 10
+            elapsedMs:
+              type: integer
+              minimum: 0
+              maximum: 179999
+        - type: object
+          additionalProperties: false
+          required:
+            - grade
+            - usedTurns
+            - elapsedMs
+          properties:
+            grade:
+              type: string
+              enum:
+                - UNSUBMITTED
+                - FORFEIT
+            usedTurns:
+              type: integer
+              minimum: 0
+              maximum: 10
+            elapsedMs:
+              type: "null"
+    Solution:
+      type: object
+      additionalProperties: false
+      required:
+        - correctAnswerId
+        - keyClueIds
+        - explanation
+      properties:
+        correctAnswerId:
+          type: string
+          pattern: ^[a-c]$
+        keyClueIds:
+          type: array
+          minItems: 2
+          maxItems: 2
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^clue-(0[1-9]|1[0-9]|20)$
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S

@@ -1,0 +1,20 @@
+{
+  "name": "love-detective",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
+    "@asyncapi/parser": "3.6.6",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "playwright": "1.66.0",
+    "prettier": "3.10.2",
+    "yaml": "2.9.1"
+  }
+}

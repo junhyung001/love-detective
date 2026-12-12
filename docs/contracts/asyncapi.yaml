@@ -1,0 +1,67 @@
+asyncapi: 3.1.0
+info:
+  title: Love Detective STOMP
+  version: 1.0.0
+  description: Server view. Cookie handshake, STOMP 1.2 CONNECT CSRF and user subscription per PROTOCOL.md.
+defaultContentType: application/json
+servers:
+  api:
+    host: api.example.test
+    pathname: /ws
+    protocol: wss
+    security:
+      - $ref: "#/components/securitySchemes/guest"
+channels:
+  personal:
+    address: /user/queue/events
+    messages:
+      change:
+        $ref: "#/components/messages/Change"
+operations:
+  notify:
+    action: send
+    channel:
+      $ref: "#/channels/personal"
+    messages:
+      - $ref: "#/channels/personal/messages/change"
+components:
+  securitySchemes:
+    guest:
+      type: httpApiKey
+      name: __Host-love
+      in: cookie
+  messages:
+    Change:
+      name: Change
+      payload:
+        type: object
+        additionalProperties: false
+        required:
+          - eventId
+          - type
+          - revision
+          - occurredAtMs
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          type:
+            type: string
+            enum:
+              - room.changed.v1
+              - presence.changed.v1
+              - matching.changed.v1
+              - matching.completed.v1
+              - game.started.v1
+              - game.progressed.v1
+              - game.submitted.v1
+              - game.finished.v1
+              - rematch.changed.v1
+          revision:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+          occurredAtMs:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991

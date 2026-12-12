@@ -1,0 +1,153 @@
+{
+  "caseId": "case-0000",
+  "version": 1,
+  "title": "합성 계약 표본",
+  "description": "구조 검사 전용. 배포 금지.",
+  "imageUrl": "/cases/case-0000-v1.webp",
+  "maxTurns": 10,
+  "answers": [
+    {
+      "answerId": "a",
+      "text": "예시 a"
+    },
+    {
+      "answerId": "b",
+      "text": "예시 b"
+    },
+    {
+      "answerId": "c",
+      "text": "예시 c"
+    }
+  ],
+  "category": "SYNTHETIC",
+  "clues": [
+    {
+      "clueId": "clue-01",
+      "x": 0.1,
+      "y": 0.2,
+      "radius": 0.06,
+      "type": "KEY_EVIDENCE",
+      "hint": "SYNTHETIC_LOCKED_1"
+    },
+    {
+      "clueId": "clue-02",
+      "x": 0.3,
+      "y": 0.2,
+      "radius": 0.06,
+      "type": "KEY_EVIDENCE",
+      "hint": "SYNTHETIC_LOCKED_2"
+    },
+    {
+      "clueId": "clue-03",
+      "x": 0.5,
+      "y": 0.2,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_3"
+    },
+    {
+      "clueId": "clue-04",
+      "x": 0.7,
+      "y": 0.2,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_4"
+    },
+    {
+      "clueId": "clue-05",
+      "x": 0.9,
+      "y": 0.2,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_5"
+    },
+    {
+      "clueId": "clue-06",
+      "x": 0.1,
+      "y": 0.5,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_6"
+    },
+    {
+      "clueId": "clue-07",
+      "x": 0.3,
+      "y": 0.5,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_7"
+    },
+    {
+      "clueId": "clue-08",
+      "x": 0.5,
+      "y": 0.5,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_8"
+    },
+    {
+      "clueId": "clue-09",
+      "x": 0.7,
+      "y": 0.5,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_9"
+    },
+    {
+      "clueId": "clue-10",
+      "x": 0.9,
+      "y": 0.5,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_10"
+    },
+    {
+      "clueId": "clue-11",
+      "x": 0.1,
+      "y": 0.8,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_11"
+    },
+    {
+      "clueId": "clue-12",
+      "x": 0.3,
+      "y": 0.8,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_12"
+    },
+    {
+      "clueId": "clue-13",
+      "x": 0.5,
+      "y": 0.8,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_13"
+    },
+    {
+      "clueId": "clue-14",
+      "x": 0.7,
+      "y": 0.8,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_14"
+    },
+    {
+      "clueId": "clue-15",
+      "x": 0.9,
+      "y": 0.8,
+      "radius": 0.06,
+      "type": "NEUTRAL",
+      "hint": "SYNTHETIC_LOCKED_15"
+    }
+  ],
+  "solution": {
+    "correctAnswerId": "b",
+    "keyClueIds": [
+      "clue-01",
+      "clue-02"
+    ],
+    "explanation": "SYNTHETIC_PRIVATE_EXPLANATION"
+  }
+}

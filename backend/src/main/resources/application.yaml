@@ -1,0 +1,36 @@
+server:
+  address: 127.0.0.1
+  port: 18080
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: love-harness
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:15432/love_local
+    username: love_local
+    password: ${LOVE_LOCAL_PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+      connection-timeout: 3000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 16379
+      password: ${LOVE_LOCAL_PASSWORD}
+      timeout: 2s
+      connect-timeout: 2s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never

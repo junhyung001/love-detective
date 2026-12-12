@@ -1,0 +1,50 @@
+# 인터페이스 v1
+
+기준은 [OpenAPI](openapi.yaml), [AsyncAPI](asyncapi.yaml), [사건](case.schema.json), [행동 이벤트](analytics.schema.json)다. [판정](../product/GAME_RULES.md)과 [상태 전이](../architecture/STATE.md)를 함께 변경한다. 아직 실행 API는 없다.
+
+## REST
+
+운영 주소 예시는 `https://api.example.test/v1`이다. JSON, UTF-8, UUID, UTC epoch 밀리초, 추가 필드 거부가 기본이다. 요청 경로에 게스트 ID를 넣지 않는다. 결과를 제외한 본인 상태는 GET /state 한 번으로 복구한다. POST /session은 X-Love-Client: web-v1로 세션을 개설/복원하고 CSRF 토큰과 상태를 돌려준다. 쿠키가 유효하면 같은 세션을 유지한다. 토큰은 탭 메모리에만 둔다. 자동 갱신은 유휴 상태에서만 한다.
+
+- 상태 변경은 HTTPS만 사용한다. POST /session 이외 쓰기는 세션 쿠키·CSRF·UUID Idempotency-Key 필수. 유실 시 동일 키와 본문으로 최대 15분 내 재전송한다. 서버는 동일 효과의 최신 스냅샷을 반환한다. 상태가 이미 앞서 갔다면 현재 상태를 따른다. 키 충돌은 409. 명령 불명 시 새 키로 반복하지 않는다.
+- 생성·코드 입장 → ROOM, 매칭 → QUEUED 또는 PLAYING, 시작 → PLAYING, 제출 → PLAYING 또는 FINISHED다. 개방 성공 여부는 본인 discovered 배열 전후 차이로 확인하고 배경·재열람은 동일 상태가 가능하다. FINISHED에서 GET /games/{gameId}/result를 요청한다. rematchUntilMs가 null이면 기권 또는 상대 퇴장 등으로 재대결할 수 없다. 화면을 열기 전 상대가 퇴장해도 본인의 FINISHED는 종료 후 30초까지 유지한다. 저장 완료 뒤 10분의 Redis 보존 기간 중에는 참여 세션으로 결과를 다시 조회할 수 있다. 보존이 끝나면 404로 처리한다. 이유와 등급은 종료 후에만 전송한다.
+- leave는 현재 방의 gameId(대기는 null)를 함께 검사한다. 오래된 탭의 이탈로 새 판을 기권시키지 않는다. 경기 중 명시적 기권은 진행 중 gameId와 일치해야 한다. 취소는 ticketId, 재대결은 직전 gameId로 범위를 묶는다. 401은 재인증, 409는 상태 재조회, 429는 Retry-After 대기, 503은 쓰기 중단과 복구 안내다.
+- 모든 응답에 Cache-Control: private, no-store를 설정한다. 요청·응답 예시는 tests/fixtures/messages.json에 있다. 테스트 전용 가상 값이다. 이미지 URL은 승인 경로만 사용한다. 선택지에는 정답 표시가 없다.
+
+## WebSocket · STOMP 1.2
+
+1. 세션 발급 후 `wss://api.example.test/ws`에 쿠키와 Origin을 실어 연결한다. CONNECT 헤더에 accept-version 1.2, heart-beat 10000,10000과 X-CSRF-Token을 전달한다. login/passcode, 쿼리 인증은 무시하지 않고 거부한다.
+2. CONNECTED 후 `/user/queue/events` 하나만 SUBSCRIBE(id: live, ack: auto)하고 즉시 GET /state 한다. 추가로 첫 동기화 후 2초에 한 번, 그 뒤 활동 중 10초마다, 탭 복귀·마감·재접속 시 다시 읽어 구독 경계의 유실을 보정한다. 연결 장애 시 1/2/4/8초 상한과 지터로 재연결, 중간에 쓰기를 멈춘다.
+3. 서버 시점 AsyncAPI 3.1 send는 STOMP MESSAGE의 JSON 본문이다. 이벤트명은 `영역.과거형.v1`, 하위 호환 불가 변경은 새 버전. 분기별 신호는 아래와 같다. 하나의 명령으로 여러 상태가 바뀌면 가장 진전된 신호 하나를 받으면 된다.
+4. 수신자별 revision은 가시 상태 변경 때만 증가한다. eventId 중복과 적용한 revision 이하는 버린다. 신호 자체로 revision을 적용하지 않는다. 가장 높은 알림 버전까지 GET /state를 병합 재시도한다. 세션 교체 시 기준을 지운다. STOMP 순서와 전달은 보장하지 않는다.
+5. 인증·권한 위반은 STOMP ERROR에 짧은 코드와 traceId만 제공한 뒤 종료한다. 처리 전 연결 거부는 HTTP 401/403이다. 정상 명령 오류는 REST에서만 받는다.
+
+|신호|원인|
+|---|---|
+|room.changed.v1|방 생성·참여·이탈·닫기|
+|presence.changed.v1|연결 유예·복구|
+|matching.changed.v1|대기·취소·만료|
+|matching.completed.v1|랜덤 성사와 시작|
+|game.started.v1|친구 게임 또는 재대결 시작|
+|game.progressed.v1|신규 단서로 공개 턴 수 변경|
+|game.submitted.v1|제출 후 대기|
+|game.finished.v1|전원 제출·마감·기권|
+|rematch.changed.v1|재대결 의사 변경|
+
+## 오류
+
+`{"code":"TURNS_EXHAUSTED","traceId":"123e4567-e89b-42d3-a456-426614174000"}` 형태다. 문구는 클라이언트가 매핑한다. 스택·요청 본문·정답·실패한 증거 ID는 반환하지 않는다.
+
+|HTTP|code|의미|
+|---|---|---|
+|400|INVALID_REQUEST|형식·범위·필수값 오류|
+|401|SESSION_REQUIRED|만료 또는 인증 실패|
+|403|FORBIDDEN|Origin, CSRF, 방장 권한|
+|404|NOT_FOUND|잘못된 코드, 없는 자원, 비참여|
+|409|STATE_CONFLICT, TURNS_EXHAUSTED, ALREADY_SUBMITTED, GAME_CLOSED, IDEMPOTENCY_CONFLICT|정원·전이·만료·중복·아직 공개 불가|
+|422|INVALID_SELECTION|선택지·증거 불일치|
+|429|RATE_LIMITED|헤더 Retry-After 초 단위|
+|500|INTERNAL_ERROR|예기치 못한 실패|
+|503|UNAVAILABLE|연결·저장 장애, 신규 진입 중단|
+
+표준 참고 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html), [AsyncAPI 3](https://www.asyncapi.com/docs/reference/specification/v3.0.0).
