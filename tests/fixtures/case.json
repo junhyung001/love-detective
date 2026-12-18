@@ -1,0 +1,124 @@
+{
+  "caseId": "case-0000",
+  "version": 1,
+  "title": "합성 계약 표본",
+  "description": "구조 검사 전용. 배포 금지.",
+  "imageUrl": "/cases/case-0000-v1.webp",
+  "maxTurns": 10,
+  "answers": [
+    {
+      "answerId": "a",
+      "text": "예시 a"
+    },
+    {
+      "answerId": "b",
+      "text": "예시 b"
+    },
+    {
+      "answerId": "c",
+      "text": "예시 c"
+    }
+  ],
+  "category": "SYNTHETIC",
+  "solution": {
+    "correctAnswerId": "b",
+    "explanation": "SYNTHETIC_PRIVATE_EXPLANATION",
+    "keyFactIds": [
+      "fact-9051",
+      "fact-5072"
+    ]
+  },
+  "facts": [
+    {
+      "factId": "fact-9051",
+      "question": "오늘 촬영한 사진인가요?",
+      "aliases": [
+        "오늘 찍은 사진인가요?",
+        "사진을 오늘 촬영했나요?"
+      ],
+      "reply": "NO",
+      "type": "KEY_EVIDENCE"
+    },
+    {
+      "factId": "fact-1746",
+      "question": "오늘 전송한 사진인가요?",
+      "aliases": [
+        "사진을 오늘 보냈나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-0463",
+      "question": "컵이 유리로 만들어졌나요?",
+      "aliases": [
+        "사진 속 컵은 유리인가요?"
+      ],
+      "reply": "IRRELEVANT",
+      "type": "NEUTRAL"
+    },
+    {
+      "factId": "fact-7372",
+      "question": "당시 맞은편에 사람이 있었나요?",
+      "aliases": [
+        "촬영할 때 맞은편에 사람이 있었나요?"
+      ],
+      "reply": "YES",
+      "type": "TRAP"
+    },
+    {
+      "factId": "fact-3650",
+      "question": "테이블이 실내에 있나요?",
+      "aliases": [
+        "탁자는 실내에 있나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-1608",
+      "question": "시계 주인은 사진을 보낸 사람인가요?",
+      "aliases": [
+        "발신자의 시계인가요?"
+      ],
+      "reply": "NO",
+      "type": "REBUTTAL"
+    },
+    {
+      "factId": "fact-5072",
+      "question": "사진을 전달받은 사람이 직접 찍었나요?",
+      "aliases": [
+        "수신자가 사진을 촬영했나요?"
+      ],
+      "reply": "YES",
+      "type": "KEY_EVIDENCE"
+    },
+    {
+      "factId": "fact-7483",
+      "question": "사진을 보낸 사람은 모자를 썼나요?",
+      "aliases": [
+        "발신자가 모자를 썼나요?"
+      ],
+      "reply": "NO",
+      "type": "NEUTRAL"
+    },
+    {
+      "factId": "fact-0894",
+      "question": "가게는 촬영 당시 영업 중이었나요?",
+      "aliases": [
+        "촬영 시점에 매장은 열려 있었나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-5132",
+      "question": "메뉴판은 벽에 붙어 있나요?",
+      "aliases": [
+        "벽면에 메뉴판이 있나요?"
+      ],
+      "reply": "IRRELEVANT",
+      "type": "NEUTRAL"
+    }
+  ]
+}

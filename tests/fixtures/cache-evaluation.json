@@ -1,0 +1,6 @@
+[
+  {"caseId":"case-0000","version":1,"sample":1,"expected":"fact-9051","local":"fact-9051"},
+  {"caseId":"case-0000","version":1,"sample":2,"expected":"fact-1746","local":"fact-1746"},
+  {"caseId":"case-0000","version":1,"sample":3,"expected":"fact-0463","local":null},
+  {"caseId":"case-0000","version":1,"sample":4,"expected":null,"local":null}
+]

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private case v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "version",
+    "title",
+    "description",
+    "imageUrl",
+    "maxTurns",
+    "category",
+    "facts",
+    "answers",
+    "solution"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^case-[0-9]{4}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "\\S"
+    },
+    "imageUrl": {
+      "type": "string",
+      "pattern": "^/cases/case-[0-9]{4}-v[1-9][0-9]*\\.webp$"
+    },
+    "maxTurns": {
+      "const": 10
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "\\S"
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "factId",
+          "question",
+          "aliases",
+          "reply",
+          "type"
+        ],
+        "properties": {
+          "factId": {
+            "type": "string",
+            "pattern": "^fact-[0-9]{4}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029])[\\s\\S]*\\S[\\s\\S]*$"
+          },
+          "aliases": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029])[\\s\\S]*\\S[\\s\\S]*$"
+            }
+          },
+          "reply": {
+            "type": "string",
+            "enum": [
+              "YES",
+              "NO",
+              "IRRELEVANT"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "KEY_EVIDENCE",
+              "SUPPORT",
+              "TRAP",
+              "NEUTRAL",
+              "REBUTTAL"
+            ]
+          }
+        }
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "KEY_EVIDENCE"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "minContains": 2,
+      "maxContains": 2
+    },
+    "answers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answerId",
+          "text"
+        ],
+        "properties": {
+          "answerId": {
+            "type": "string",
+            "pattern": "^[a-c]$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correctAnswerId",
+        "keyFactIds",
+        "explanation"
+      ],
+      "properties": {
+        "correctAnswerId": {
+          "type": "string",
+          "pattern": "^[a-c]$"
+        },
+        "keyFactIds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^fact-[0-9]{4}$"
+          }
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

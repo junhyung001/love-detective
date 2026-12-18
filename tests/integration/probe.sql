@@ -1,0 +1,10 @@
+BEGIN;
+CREATE TEMP TABLE harness_probe (id INTEGER PRIMARY KEY) ON COMMIT DROP;
+INSERT INTO harness_probe VALUES (1), (1) ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+  IF (SELECT COUNT(*) FROM harness_probe) <> 1 THEN
+    RAISE EXCEPTION 'expected a single row';
+  END IF;
+END $$;
+ROLLBACK;

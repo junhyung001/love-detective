@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Internal classification adapter DTO v1. Never a public API or a vendor response.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sanitizedQuestion",
+        "choices"
+      ],
+      "properties": {
+        "sanitizedQuestion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029])[\\s\\S]*\\S[\\s\\S]*$"
+        },
+        "choices": {
+          "type": "object",
+          "minProperties": 2,
+          "required": [
+            "other"
+          ],
+          "properties": {
+            "other": {
+              "const": "등록된 의미와 일치하지 않음"
+            }
+          },
+          "patternProperties": {
+            "^opt_[1-9][0-9]*$": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029])[\\s\\S]*\\S[\\s\\S]*$"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choice",
+        "confidence"
+      ],
+      "properties": {
+        "choice": {
+          "type": "string",
+          "pattern": "^(other|opt_[1-9][0-9]*)$"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  ]
+}
