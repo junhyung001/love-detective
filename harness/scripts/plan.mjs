@@ -11,7 +11,11 @@ const checks = {
   Lead: "make lint && make contracts",
 };
 
-export function auditPlan({ tasks, roles }) {
+export function auditPlan({ tasks, roles, implementation }) {
+  assert(
+    implementation?.model && implementation.reasoningEffort,
+    "missing implementation model or reasoning effort",
+  );
   const prd = read("docs/product/PRD.md");
   const complete = new Map();
   for (const t of tasks) {
@@ -78,6 +82,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         "make status와 make log로 이전 검증과 변경을 확인한다. 개인 기록은 커밋하지 않는다.",
         "의존 PR 병합 확인: " + (t.needs.join(", ") || "없음"),
         "담당: " + t.role + " / 허용 범위: " + plan.roles[t.role],
+        ...(["Backend", "Frontend"].includes(t.role)
+          ? [
+              `기능 구현 모델 · ${plan.implementation.model} (${plan.implementation.reasoningEffort})`,
+            ]
+          : []),
         "필독: AGENTS.md, harness/WORKFLOW.md, docs/product/GAME_RULES.md, 대상 폴더 지침·계약",
         "수용 조건: " + t.accept,
         "기본 확인: " +

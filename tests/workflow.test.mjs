@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
 import { auditPlan } from "../harness/scripts/plan.mjs";
 import { checkIssue } from "../harness/scripts/issue.mjs";
-import { yaml } from "../harness/scripts/schema.mjs";
+import { read, yaml } from "../harness/scripts/schema.mjs";
 
 test("single earlier issue matching PR branch", () => {
   const pr = {
@@ -36,4 +37,30 @@ test("no missing or cyclic dependencies and every P0 reaches release", () => {
   const invalid = structuredClone(plan);
   invalid.tasks.find((t) => t.id === "RL-01").needs = ["CT-06"];
   assert.throws(() => auditPlan(invalid));
+});
+
+test("feature briefs use the approved Luna default and leave independent review and release decisions separate", () => {
+  const brief = (task) =>
+    execFileSync(process.execPath, ["harness/scripts/plan.mjs", "brief"], {
+      env: { ...process.env, TASK: task },
+      encoding: "utf8",
+    });
+  const plan = yaml("harness/backlog.yaml");
+  assert.deepEqual(plan.implementation, {
+    model: "gpt-6-luna",
+    reasoningEffort: "medium",
+  });
+  assert.throws(
+    () => auditPlan({ ...plan, implementation: undefined }),
+    /missing implementation model/,
+  );
+  assert(read("AGENTS.md").includes("`gpt-6-luna`"));
+  const role = read("harness/ROLES.md")
+    .split("\n")
+    .find((line) => line.startsWith("|서버·화면 기능 구현"));
+  assert(role?.includes("`gpt-6-luna` medium"));
+  for (const task of ["BE-04", "FE-01"])
+    assert.match(brief(task), /기능 구현 모델 · gpt-6-luna \(medium\)/);
+  for (const task of ["PL-01", "CT-01", "QA-01", "RL-01", "RL-02"])
+    assert.doesNotMatch(brief(task), /기능 구현 모델/);
 });

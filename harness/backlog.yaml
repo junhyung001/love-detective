@@ -6,6 +6,9 @@ roles:
   QA: tests/
   Reviewer: read-only
   Owner: human-only
+implementation:
+  model: gpt-6-luna
+  reasoningEffort: medium
 tasks:
   - id: PL-01
     title: 규칙·계약 기준 확정

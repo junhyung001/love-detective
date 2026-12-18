@@ -26,6 +26,7 @@
 
 - 12월 12일 설치·빌드·기동 확인 후 [첫 원격 실행](https://github.com/junhyung001/love-detective/actions/runs/48983571859)에서 Spring Boot 플러그인 해석이 실패했다. 저장소 경로를 보완하고 [후속 CI](https://github.com/junhyung001/love-detective/actions/runs/48983996835) 성공을 확인했다. 이 결과는 `071d2d8` 기준이다.
 - 12월 13일 계약 파서, 합성 사건, PostgreSQL·Redis와 Chromium을 검증했다. 12월 18일 재개 후 상태·이력 변경 전 Node 57건, 추가 후 62건을 실행했다. 실제 GitHub 조회, 오프라인 마지막 확인, 현재 실행 중 표시와 PASS까지 직접 확인했다. 상세 명령과 범위는 [검증 보고서](../HARNESS_REPORT.md)에 기록했다.
+- 12월 18일 소유자의 모델 변경 요청을 반영한 뒤 44개 작업 지시서를 대조했다. 백엔드·프런트엔드 23개에만 `gpt-6-luna` (medium)을 지정했다. 역할 분리 회귀 시험을 포함한 Node 63건이 통과했다.
 
 ## 6 · Review
 

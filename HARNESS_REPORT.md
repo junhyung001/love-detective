@@ -52,11 +52,12 @@
 |---|---|
 |`make setup`, `make dev`, `make down`|12/12 최초 구축 시 설치, 5173·18080 기동과 정상 종료, 볼륨 유지 확인. 12/18에는 기존 환경을 재사용했다.|
 |`make plan`, `make graph`, `make brief TASK=PL-01`, `make brief TASK=BE-04`|작업 순서·일정·P0 연결, 그래프 재생성과 지시서 확인.|
+|`make brief TASK=<작업 ID>` 44건, `node --test tests/workflow.test.mjs`|서버 16건과 프런트엔드 7건에만 `gpt-6-luna` (medium) 표시. 나머지 21건은 기존 역할 유지. 지시서 생성은 실행 중인 세션의 모델을 변경하지 않는다. 워크플로 시험 3건 통과.|
 |`make status`, `make status OFFLINE=1`, `make log ISSUE=1`|실제 이슈 #1과 열린 PR #2, 로컬의 마지막 관측·검증 중·PASS·파일 변경 후 STALE 확인.|
 |`node --test tests/activity.test.mjs`|5건 통과. 임시 Git 저장소에서 고의 실패·검증 중 변경·잘못된 완료 상태와 진단 정보 보호 확인.|
 |`make contracts`, `make validate-content`|계약 19건, 합성 콘텐츠 28건 통과. 15개 판정 표본, 턴 조합과 비공개 정보, 질문 표현 중복, 잘못된 핵심 근거·이미지 차단 확인.|
 |`make question-audit`|합성 4건 중 정답 가능한 3건, 로컬 일치 2건, 미해결 1건, 올바른 유보 1건, 오탐 0건. 80·90·95% 가정별 분당 요청·토큰과 일일 건수 계산. 외부 호출 0건.|
-|`make verify`, `bash harness/scripts/java.sh test --rerun-tasks`|Node 62건 통과, 실패·건너뜀 0건. JUnit 2건도 캐시 없이 별도 재실행해 실패 0건. 문서 링크·Git 포함 범위·타입·포맷·Compose 구문 확인.|
+|`make verify`, `bash harness/scripts/java.sh test --rerun-tasks`|Node 63건 통과, 실패·건너뜀 0건. JUnit 2건도 캐시 없이 별도 재실행해 실패 0건. 문서 링크·Git 포함 범위·타입·포맷·Compose 구문 확인.|
 |`make build`, `make integration`|Vite·Spring JAR 빌드, 로컬 health UP·JVM 지표, PostgreSQL 임시 PK 중복 1행 후 롤백, Redis Lua 작업자 10개로 원자 증가 100회 확인.|
 |`make e2e`|Chromium 360·1280px에서 셸 격리, 외부 요청 차단, 임시 WebP 디코딩, 해시 변경·미승인·9건 거부와 합성 10건 통과.|
 |`make load`|별도 준비한 k6 2.4.0을 PATH에 넣어 로컬 health만 2 VU 10/10 성공. 12/18 표본 p95 13.49ms. 게임 처리량은 측정 전이다.|
