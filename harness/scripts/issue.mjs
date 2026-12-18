@@ -2,21 +2,25 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 
-export function issueNumber(pr) {
-  assert.equal(pr.base.ref, "main");
+export function branchIssue(branch) {
   const parts =
     /^(feat|fix|docs|test|chore|refactor|hotfix)\/([1-9][0-9]*)-[a-z0-9]+(?:-[a-z0-9]+)*$/.exec(
-      pr.head.ref,
+      branch,
     );
-  assert(parts, "Use type/123-slug branch");
+  return parts?.[2];
+}
+export function issueNumber(pr) {
+  assert.equal(pr.base.ref, "main");
+  const id = branchIssue(pr.head.ref);
+  assert(id, "Use type/123-slug branch");
   const links = [
     ...(pr.body ?? "").matchAll(/^Closes #([1-9][0-9]*)[ \t]*\r?$/gim),
   ];
   assert(
-    links.length === 1 && links[0][1] === parts[2],
+    links.length === 1 && links[0][1] === id,
     "Require one matching Closes #number line in PR",
   );
-  return parts[2];
+  return id;
 }
 export function checkIssue(pr, issue) {
   assert(

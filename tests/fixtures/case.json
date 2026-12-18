@@ -20,134 +20,105 @@
     }
   ],
   "category": "SYNTHETIC",
-  "clues": [
-    {
-      "clueId": "clue-01",
-      "x": 0.1,
-      "y": 0.2,
-      "radius": 0.06,
-      "type": "KEY_EVIDENCE",
-      "hint": "SYNTHETIC_LOCKED_1"
-    },
-    {
-      "clueId": "clue-02",
-      "x": 0.3,
-      "y": 0.2,
-      "radius": 0.06,
-      "type": "KEY_EVIDENCE",
-      "hint": "SYNTHETIC_LOCKED_2"
-    },
-    {
-      "clueId": "clue-03",
-      "x": 0.5,
-      "y": 0.2,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_3"
-    },
-    {
-      "clueId": "clue-04",
-      "x": 0.7,
-      "y": 0.2,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_4"
-    },
-    {
-      "clueId": "clue-05",
-      "x": 0.9,
-      "y": 0.2,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_5"
-    },
-    {
-      "clueId": "clue-06",
-      "x": 0.1,
-      "y": 0.5,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_6"
-    },
-    {
-      "clueId": "clue-07",
-      "x": 0.3,
-      "y": 0.5,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_7"
-    },
-    {
-      "clueId": "clue-08",
-      "x": 0.5,
-      "y": 0.5,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_8"
-    },
-    {
-      "clueId": "clue-09",
-      "x": 0.7,
-      "y": 0.5,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_9"
-    },
-    {
-      "clueId": "clue-10",
-      "x": 0.9,
-      "y": 0.5,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_10"
-    },
-    {
-      "clueId": "clue-11",
-      "x": 0.1,
-      "y": 0.8,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_11"
-    },
-    {
-      "clueId": "clue-12",
-      "x": 0.3,
-      "y": 0.8,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_12"
-    },
-    {
-      "clueId": "clue-13",
-      "x": 0.5,
-      "y": 0.8,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_13"
-    },
-    {
-      "clueId": "clue-14",
-      "x": 0.7,
-      "y": 0.8,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_14"
-    },
-    {
-      "clueId": "clue-15",
-      "x": 0.9,
-      "y": 0.8,
-      "radius": 0.06,
-      "type": "NEUTRAL",
-      "hint": "SYNTHETIC_LOCKED_15"
-    }
-  ],
   "solution": {
     "correctAnswerId": "b",
-    "keyClueIds": [
-      "clue-01",
-      "clue-02"
-    ],
-    "explanation": "SYNTHETIC_PRIVATE_EXPLANATION"
-  }
+    "explanation": "SYNTHETIC_PRIVATE_EXPLANATION",
+    "keyFactIds": [
+      "fact-9051",
+      "fact-5072"
+    ]
+  },
+  "facts": [
+    {
+      "factId": "fact-9051",
+      "question": "오늘 촬영한 사진인가요?",
+      "aliases": [
+        "오늘 찍은 사진인가요?",
+        "사진을 오늘 촬영했나요?"
+      ],
+      "reply": "NO",
+      "type": "KEY_EVIDENCE"
+    },
+    {
+      "factId": "fact-1746",
+      "question": "오늘 전송한 사진인가요?",
+      "aliases": [
+        "사진을 오늘 보냈나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-0463",
+      "question": "컵이 유리로 만들어졌나요?",
+      "aliases": [
+        "사진 속 컵은 유리인가요?"
+      ],
+      "reply": "IRRELEVANT",
+      "type": "NEUTRAL"
+    },
+    {
+      "factId": "fact-7372",
+      "question": "당시 맞은편에 사람이 있었나요?",
+      "aliases": [
+        "촬영할 때 맞은편에 사람이 있었나요?"
+      ],
+      "reply": "YES",
+      "type": "TRAP"
+    },
+    {
+      "factId": "fact-3650",
+      "question": "테이블이 실내에 있나요?",
+      "aliases": [
+        "탁자는 실내에 있나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-1608",
+      "question": "시계 주인은 사진을 보낸 사람인가요?",
+      "aliases": [
+        "발신자의 시계인가요?"
+      ],
+      "reply": "NO",
+      "type": "REBUTTAL"
+    },
+    {
+      "factId": "fact-5072",
+      "question": "사진을 전달받은 사람이 직접 찍었나요?",
+      "aliases": [
+        "수신자가 사진을 촬영했나요?"
+      ],
+      "reply": "YES",
+      "type": "KEY_EVIDENCE"
+    },
+    {
+      "factId": "fact-7483",
+      "question": "사진을 보낸 사람은 모자를 썼나요?",
+      "aliases": [
+        "발신자가 모자를 썼나요?"
+      ],
+      "reply": "NO",
+      "type": "NEUTRAL"
+    },
+    {
+      "factId": "fact-0894",
+      "question": "가게는 촬영 당시 영업 중이었나요?",
+      "aliases": [
+        "촬영 시점에 매장은 열려 있었나요?"
+      ],
+      "reply": "YES",
+      "type": "SUPPORT"
+    },
+    {
+      "factId": "fact-5132",
+      "question": "메뉴판은 벽에 붙어 있나요?",
+      "aliases": [
+        "벽면에 메뉴판이 있나요?"
+      ],
+      "reply": "IRRELEVANT",
+      "type": "NEUTRAL"
+    }
+  ]
 }

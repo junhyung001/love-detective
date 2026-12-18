@@ -5,10 +5,15 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { check, compiler, json } from "./schema.mjs";
 
+export const releaseMinimum = 10;
 const validate = compiler().compile(json("docs/contracts/case.schema.json"));
 const unique = (values) =>
   assert.equal(new Set(values).size, values.length, "duplicate value");
 const digest = (data) => createHash("sha256").update(data).digest("hex");
+
+// Conservative normalization for authoring checks. Keep tense, polarity and punctuation.
+export const normalized = (text) =>
+  text.normalize("NFC").trim().replace(/\s+/gu, " ");
 
 export function validateCase(c) {
   check(validate, c);
@@ -19,32 +24,32 @@ export function validateCase(c) {
   );
   unique(c.answers.map((a) => a.answerId));
   unique(c.answers.map((a) => a.text.trim().normalize()));
-  unique(c.clues.map((a) => a.clueId));
+  unique(c.facts.map((a) => a.factId));
   assert(
     c.answers.some((a) => a.answerId === c.solution.correctAnswerId),
     "invalid answer",
   );
-  const keys = c.clues
-    .filter((x) => x.type === "KEY_EVIDENCE")
-    .map((x) => x.clueId);
+  const keys = c.facts.filter((f) => f.type === "KEY_EVIDENCE");
   assert(
-    c.solution.keyClueIds.every((id) => keys.includes(id)),
+    keys.every((f) => f.reply !== "IRRELEVANT"),
+    "key must have a yes/no reply",
+  );
+  assert(
+    keys.every((f) => c.solution.keyFactIds.includes(f.factId)),
     "incorrect key references",
   );
-  assert(keys.length <= c.maxTurns);
-  for (const [index, circle] of c.clues.entries()) {
-    const { x, y, radius: r } = circle;
-    assert(
-      x >= r && y >= r && x + r <= 1 && y + r <= 1,
-      "circle outside photo",
-    );
-    for (const other of c.clues.slice(0, index)) {
-      assert(
-        Math.hypot(x - other.x, y - other.y) > r + other.radius + 1e-10,
-        "overlapping or touching circles",
-      );
-    }
-  }
+  assert.equal(keys.length, 2, "exactly two key facts required");
+  // Including the canonical forms prevents one spelling mapping to two facts.
+  unique(c.facts.flatMap((f) => [f.question, ...f.aliases]).map(normalized));
+}
+
+// Report authoring coverage separately from the mandatory release checks.
+export function dictionaryStats({ facts }) {
+  return {
+    questions: facts.length,
+    aliases: facts.reduce((n, f) => n + f.aliases.length, 0),
+    atTarget: facts.filter((f) => f.aliases.length >= 10).length >= 100,
+  };
 }
 
 // Keep private files off the network. Inspect structure first, decode in an offline page for a real pack.
@@ -92,6 +97,9 @@ export async function validatePack(root, min = 1) {
   );
   unique(entries.map((entry) => entry.caseId));
   const allowed = new Set(["approvals.json"]);
+  let questions = 0,
+    aliases = 0,
+    atTarget = 0;
   const { chromium } = await import("playwright");
   const browser = await chromium.launch();
   try {
@@ -118,6 +126,10 @@ export async function validatePack(root, min = 1) {
       );
       const data = JSON.parse(bytes);
       validateCase(data);
+      const stats = dictionaryStats(data);
+      questions += stats.questions;
+      aliases += stats.aliases;
+      if (stats.atTarget) atTarget++;
       assert(
         data.category !== "SYNTHETIC" && !bytes.includes("SYNTHETIC_"),
         "test content cannot be approved",
@@ -152,6 +164,11 @@ export async function validatePack(root, min = 1) {
   } finally {
     await browser.close();
   }
+  console.log("Dictionary totals (100 x 10 is aspirational)", {
+    questions,
+    aliases,
+    atTarget,
+  });
   console.log(
     `Validated ${entries.length} private records. Manual provenance check still required.`,
   );
@@ -160,19 +177,29 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  if (process.argv[2] === "--draft") {
-    validateCase(JSON.parse(file(process.argv[3])));
-    console.log(
-      "Draft structure and references OK. Photo and approval not checked.",
+  const mode = process.argv[2];
+  try {
+    if (mode === "--draft") {
+      validateCase(JSON.parse(file(process.argv[3])));
+      console.log(
+        "Draft structure and references OK. Photo and approval not checked.",
+      );
+    } else if (process.argv[2] === "--pack")
+      await validatePack(
+        process.env.PACK,
+        process.argv.includes("--release") ? releaseMinimum : 1,
+      );
+    else if (mode === undefined) {
+      validateCase(json("tests/fixtures/case.json"));
+      webp(file("tests/fixtures/pixel.webp"));
+      console.log("Synthetic case and WebP container OK (not publishable)");
+    } else throw Error("Use --draft FILE or --pack [--release]");
+  } catch (error) {
+    // Native JSON and file errors can include the input or a private path.
+    if (mode !== "--draft" && mode !== "--pack") throw error;
+    console.error(
+      "Private content check failed. Check JSON syntax, schema, references, file set, review hashes and image format.",
     );
-  } else if (process.argv[2] === "--pack")
-    await validatePack(
-      process.env.PACK,
-      process.argv.includes("--release") ? 30 : 1,
-    );
-  else {
-    validateCase(json("tests/fixtures/case.json"));
-    webp(file("tests/fixtures/pixel.webp"));
-    console.log("Synthetic case and WebP container OK (not publishable)");
+    process.exitCode = 1;
   }
 }

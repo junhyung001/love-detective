@@ -5,7 +5,8 @@
       "revision": 2,
       "serverTimeMs": 1800000000000,
       "activity": "IDLE"
-    }
+    },
+    "sessionExpiresAtMs": 1800086400000
   },
   "Join": {
     "code": "012345"
@@ -13,14 +14,10 @@
   "Leave": {
     "gameId": null
   },
-  "Investigation": {
-    "x": 0.1,
-    "y": 0.2
-  },
   "Submission": {
     "answerId": "b",
     "evidenceIds": [
-      "clue-01"
+      "fact-9051"
     ]
   },
   "Queued": {
@@ -51,7 +48,6 @@
     "mode": "FRIEND",
     "activity": "PLAYING",
     "startedAtMs": 1799999999000,
-    "deadlineMs": 1800000179000,
     "puzzle": {
       "caseId": "case-0000",
       "version": 1,
@@ -75,22 +71,20 @@
       ]
     },
     "self": {
-      "remainingTurns": 9,
-      "submitted": false,
-      "discovered": [
+      "stage": "INVESTIGATING",
+      "history": [
         {
-          "clueId": "clue-01",
-          "x": 0.1,
-          "y": 0.2,
-          "hint": "SYNTHETIC_LOCKED_1"
+          "factId": "fact-9051",
+          "question": "오늘 촬영한 사진인가요?",
+          "reply": "NO"
         }
       ]
     },
     "opponent": {
-      "remainingTurns": 10,
-      "submitted": false,
+      "completed": false,
       "connected": true
-    }
+    },
+    "questionMode": "HYBRID"
   },
   "Finished": {
     "revision": 2,
@@ -109,30 +103,32 @@
     "gameId": "00000000-0000-4000-8000-000000000001",
     "caseId": "case-0000",
     "version": 1,
-    "reason": "ALL_SUBMITTED",
-    "winner": "B",
+    "reason": "ALL_COMPLETED",
+    "winner": "A",
     "A": {
       "grade": "CORRECT",
+      "questionCount": 1,
       "usedTurns": 2,
       "elapsedMs": 20000
     },
     "B": {
       "grade": "PERFECT",
+      "questionCount": 6,
       "usedTurns": 7,
       "elapsedMs": 90000
     },
     "solution": {
       "correctAnswerId": "b",
-      "keyClueIds": [
-        "clue-01",
-        "clue-02"
-      ],
-      "explanation": "SYNTHETIC_PRIVATE_EXPLANATION"
+      "explanation": "SYNTHETIC_PRIVATE_EXPLANATION",
+      "keyFactIds": [
+        "fact-9051",
+        "fact-5072"
+      ]
     }
   },
   "Notification": {
     "eventId": "00000000-0000-4000-8000-000000000002",
-    "type": "game.progressed.v1",
+    "type": "game.answered.v1",
     "revision": 2,
     "occurredAtMs": 1800000000000
   },
@@ -146,5 +142,11 @@
     "seat": "A",
     "source": "SERVER",
     "mode": "FRIEND"
+  },
+  "Question": {
+    "question": "오늘 찍은 사진인가요?"
+  },
+  "GiveUp": {
+    "giveUp": true
   }
 }

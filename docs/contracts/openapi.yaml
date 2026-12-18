@@ -164,11 +164,11 @@ paths:
         "500":
           $ref: "#/components/responses/E500"
         "503":
-          $ref: "#/components/responses/E503"
+          $ref: "#/components/responses/StartUnavailable"
   /rooms/{roomId}/leave:
     post:
       operationId: leaveRoom
-      summary: 방 나가기 또는 현재 판 기권
+      summary: 현재 방에서 이탈하되 확정 제출은 유지
       security:
         - guest: []
           csrf: []
@@ -233,7 +233,7 @@ paths:
         "500":
           $ref: "#/components/responses/E500"
         "503":
-          $ref: "#/components/responses/E503"
+          $ref: "#/components/responses/StartUnavailable"
   /matching/{ticketId}:
     delete:
       operationId: cancelTicket
@@ -267,10 +267,10 @@ paths:
           $ref: "#/components/responses/E500"
         "503":
           $ref: "#/components/responses/E503"
-  /games/{gameId}/investigations:
+  /games/{gameId}/questions:
     post:
-      operationId: investigate
-      summary: 좌표 조사
+      operationId: askQuestion
+      summary: 개인 질문 한 건 처리 및 본인 상태 조회
       security:
         - guest: []
           csrf: []
@@ -282,7 +282,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Investigation"
+              $ref: "#/components/schemas/Question"
       responses:
         "200":
           description: OK
@@ -300,16 +300,18 @@ paths:
           $ref: "#/components/responses/E404"
         "409":
           $ref: "#/components/responses/E409"
+        "422":
+          $ref: "#/components/responses/QuestionRejected"
         "429":
           $ref: "#/components/responses/E429"
         "500":
           $ref: "#/components/responses/E500"
         "503":
-          $ref: "#/components/responses/E503"
+          $ref: "#/components/responses/QuestionUnavailable"
   /games/{gameId}/submissions:
     post:
       operationId: submit
-      summary: 결론과 증거 1~2개 제출
+      summary: 결론과 획득한 증거 1~2개로 최종 제출 또는 마지막 턴 포기
       security:
         - guest: []
           csrf: []
@@ -410,7 +412,7 @@ paths:
         "500":
           $ref: "#/components/responses/E500"
         "503":
-          $ref: "#/components/responses/E503"
+          $ref: "#/components/responses/StartUnavailable"
 components:
   securitySchemes:
     guest:
@@ -530,7 +532,7 @@ components:
                 type: string
                 format: uuid
     E409:
-      description: STATE_CONFLICT / TURNS_EXHAUSTED / ALREADY_SUBMITTED / GAME_CLOSED / IDEMPOTENCY_CONFLICT
+      description: STATE_CONFLICT / TURNS_EXHAUSTED / ALREADY_COMPLETED / GAME_CLOSED / IDEMPOTENCY_CONFLICT
       content:
         application/json:
           schema:
@@ -545,7 +547,7 @@ components:
                 enum:
                   - STATE_CONFLICT
                   - TURNS_EXHAUSTED
-                  - ALREADY_SUBMITTED
+                  - ALREADY_COMPLETED
                   - GAME_CLOSED
                   - IDEMPOTENCY_CONFLICT
               traceId:
@@ -630,14 +632,76 @@ components:
               traceId:
                 type: string
                 format: uuid
+    StartUnavailable:
+      description: UNAVAILABLE / MATCH_START_PAUSED
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - UNAVAILABLE
+                  - MATCH_START_PAUSED
+              traceId:
+                type: string
+                format: uuid
+    QuestionRejected:
+      description: QUESTION_REJECTED / QUESTION_UNRESOLVED
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - QUESTION_REJECTED
+                  - QUESTION_UNRESOLVED
+              traceId:
+                type: string
+                format: uuid
+    QuestionUnavailable:
+      description: UNAVAILABLE / QUESTION_UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - traceId
+            properties:
+              code:
+                type: string
+                enum:
+                  - UNAVAILABLE
+                  - QUESTION_UNAVAILABLE
+              traceId:
+                type: string
+                format: uuid
   schemas:
     Session:
       type: object
       additionalProperties: false
       required:
         - csrfToken
+        - sessionExpiresAtMs
         - state
       properties:
+        sessionExpiresAtMs:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
         csrfToken:
           type: string
           pattern: ^[A-Za-z0-9_-]{43}$
@@ -758,7 +822,7 @@ components:
         - gameId
         - mode
         - startedAtMs
-        - deadlineMs
+        - questionMode
         - puzzle
         - self
         - opponent
@@ -793,16 +857,21 @@ components:
           type: integer
           minimum: 1
           maximum: 9007199254740991
-        deadlineMs:
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
+        questionMode:
+          type: string
+          enum:
+            - HYBRID
+            - LOCAL_ONLY
         puzzle:
           $ref: "#/components/schemas/PublicCase"
         self:
           $ref: "#/components/schemas/SelfProgress"
         opponent:
           $ref: "#/components/schemas/OpponentProgress"
+      not:
+        properties:
+          self: { type: object, properties: { stage: { const: COMPLETED } } }
+          opponent: { type: object, properties: { completed: { const: true } } }
     Finished:
       type: object
       additionalProperties: false
@@ -916,62 +985,59 @@ components:
     SelfProgress:
       type: object
       additionalProperties: false
-      required:
-        - remainingTurns
-        - submitted
-        - discovered
+      description: 서버가 단계와 개인 기록을 확정한다. 9번째 새 사실을 받으면 FINAL_ONLY가 된다.
+      required: [stage, history]
       properties:
-        remainingTurns:
-          type: integer
-          minimum: 0
-          maximum: 10
-        submitted:
-          type: boolean
-        discovered:
+        stage:
+          type: string
+          enum: [INVESTIGATING, FINAL_ONLY, COMPLETED]
+        history:
           type: array
           minItems: 0
-          maxItems: 10
+          maxItems: 9
           uniqueItems: true
           items:
-            $ref: "#/components/schemas/Discovered"
-    Discovered:
+            $ref: "#/components/schemas/KnownFact"
+      oneOf:
+        - properties:
+            stage: { const: INVESTIGATING }
+            history: { type: array, maxItems: 8 }
+        - properties:
+            stage: { const: FINAL_ONLY }
+            history: { type: array, minItems: 9 }
+        - properties:
+            stage: { const: COMPLETED }
+            history: { type: array, minItems: 1 }
+    KnownFact:
       type: object
       additionalProperties: false
       required:
-        - clueId
-        - x
-        - y
-        - hint
+        - factId
+        - question
+        - reply
       properties:
-        clueId:
+        factId:
           type: string
-          pattern: ^clue-(0[1-9]|1[0-9]|20)$
-        x:
-          type: number
-          minimum: 0
-          maximum: 1
-        y:
-          type: number
-          minimum: 0
-          maximum: 1
-        hint:
+          pattern: ^fact-[0-9]{4}$
+        question:
           type: string
           minLength: 1
-          maxLength: 280
-          pattern: \S
+          maxLength: 160
+          pattern: ^(?![\s\S]*[\u0000-\u001F\u007F-\u009F\u2028\u2029])[\s\S]*\S[\s\S]*$
+        reply:
+          type: string
+          enum:
+            - YES
+            - NO
+            - IRRELEVANT
     OpponentProgress:
       type: object
       additionalProperties: false
       required:
-        - remainingTurns
-        - submitted
+        - completed
         - connected
       properties:
-        remainingTurns:
-          type: integer
-          minimum: 0
-          maximum: 10
-        submitted:
+        completed:
           type: boolean
         connected:
           type: boolean
@@ -995,22 +1061,30 @@ components:
             - type: string
               format: uuid
             - type: "null"
-    Investigation:
+    Question:
       type: object
       additionalProperties: false
       required:
-        - x
-        - y
+        - question
       properties:
-        x:
-          type: number
-          minimum: 0
-          maximum: 1
-        y:
-          type: number
-          minimum: 0
-          maximum: 1
+        question:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: ^(?![\s\S]*[\u0000-\u001F\u007F-\u009F\u2028\u2029])[\s\S]*\S[\s\S]*$
     Submission:
+      oneOf:
+        - $ref: "#/components/schemas/FinalAnswer"
+        - $ref: "#/components/schemas/GiveUp"
+    GiveUp:
+      description: FINAL_ONLY에서만 허용하며 해당 좌석만 추리 실패로 종료한다.
+      type: object
+      additionalProperties: false
+      required: [giveUp]
+      properties:
+        giveUp:
+          const: true
+    FinalAnswer:
       type: object
       additionalProperties: false
       required:
@@ -1027,7 +1101,7 @@ components:
           uniqueItems: true
           items:
             type: string
-            pattern: ^clue-(0[1-9]|1[0-9]|20)$
+            pattern: ^fact-[0-9]{4}$
     Result:
       type: object
       additionalProperties: false
@@ -1052,102 +1126,102 @@ components:
           minimum: 1
           maximum: 9007199254740991
         reason:
-          type: string
-          enum:
-            - ALL_SUBMITTED
-            - TIMEOUT
-            - FORFEIT
-            - BOTH_FORFEIT
+          const: ALL_COMPLETED
         winner:
           type: string
-          enum:
-            - A
-            - B
-            - DRAW
+          enum: [A, B, SHARED_FIRST, NONE]
         A:
           $ref: "#/components/schemas/Standing"
         B:
           $ref: "#/components/schemas/Standing"
         solution:
           $ref: "#/components/schemas/Solution"
-    Standing:
       oneOf:
-        - type: object
-          additionalProperties: false
-          required:
-            - grade
-            - usedTurns
-            - elapsedMs
-          properties:
-            grade:
-              type: string
-              enum:
-                - PERFECT
-            usedTurns:
-              type: integer
-              minimum: 2
-              maximum: 10
-            elapsedMs:
-              type: integer
-              minimum: 0
-              maximum: 179999
-        - type: object
-          additionalProperties: false
-          required:
-            - grade
-            - usedTurns
-            - elapsedMs
-          properties:
-            grade:
-              type: string
-              enum:
-                - CORRECT
-                - WRONG
-            usedTurns:
-              type: integer
-              minimum: 1
-              maximum: 10
-            elapsedMs:
-              type: integer
-              minimum: 0
-              maximum: 179999
-        - type: object
-          additionalProperties: false
-          required:
-            - grade
-            - usedTurns
-            - elapsedMs
-          properties:
-            grade:
-              type: string
-              enum:
-                - UNSUBMITTED
-                - FORFEIT
-            usedTurns:
-              type: integer
-              minimum: 0
-              maximum: 10
-            elapsedMs:
-              type: "null"
+        - properties:
+            winner: { const: A }
+            A: { type: object, properties: { grade: { enum: [CORRECT, PERFECT] } } }
+        - properties:
+            winner: { const: B }
+            B: { type: object, properties: { grade: { enum: [CORRECT, PERFECT] } } }
+        - properties:
+            winner: { const: SHARED_FIRST }
+            A: { type: object, properties: { grade: { enum: [CORRECT, PERFECT] } } }
+            B: { type: object, properties: { grade: { enum: [CORRECT, PERFECT] } } }
+        - properties:
+            winner: { const: NONE }
+            A: { type: object, properties: { grade: { enum: [WRONG, GAVE_UP, LEFT, DISCONNECTED] } } }
+            B: { type: object, properties: { grade: { enum: [WRONG, GAVE_UP, LEFT, DISCONNECTED] } } }
+    Standing:
+      type: object
+      additionalProperties: false
+      description: 제출은 질문 수에 1턴을 더한다. 최종 포기는 10턴이며 제출 전 이탈과 단절은 질문 수만 기록한다.
+      required: [grade, questionCount, usedTurns, elapsedMs]
+      properties:
+        grade:
+          type: string
+          enum: [CORRECT, PERFECT, WRONG, GAVE_UP, LEFT, DISCONNECTED]
+        questionCount: { type: integer, minimum: 0, maximum: 9 }
+        usedTurns: { type: integer, minimum: 0, maximum: 10 }
+        elapsedMs:
+          oneOf:
+            - { type: integer, minimum: 0, maximum: 9007199254740991 }
+            - { type: "null" }
+      oneOf:
+        - properties:
+            grade: { enum: [CORRECT, PERFECT, WRONG] }
+            elapsedMs: { type: integer }
+          if:
+            properties: { grade: { const: PERFECT } }
+          then:
+            properties: { questionCount: { type: integer, minimum: 2 } }
+          oneOf:
+            - properties: { questionCount: { const: 1 }, usedTurns: { const: 2 } }
+            - properties: { questionCount: { const: 2 }, usedTurns: { const: 3 } }
+            - properties: { questionCount: { const: 3 }, usedTurns: { const: 4 } }
+            - properties: { questionCount: { const: 4 }, usedTurns: { const: 5 } }
+            - properties: { questionCount: { const: 5 }, usedTurns: { const: 6 } }
+            - properties: { questionCount: { const: 6 }, usedTurns: { const: 7 } }
+            - properties: { questionCount: { const: 7 }, usedTurns: { const: 8 } }
+            - properties: { questionCount: { const: 8 }, usedTurns: { const: 9 } }
+            - properties: { questionCount: { const: 9 }, usedTurns: { const: 10 } }
+        - properties:
+            grade: { const: GAVE_UP }
+            questionCount: { const: 9 }
+            usedTurns: { const: 10 }
+            elapsedMs: { type: "null" }
+        - properties:
+            grade: { enum: [LEFT, DISCONNECTED] }
+            elapsedMs: { type: "null" }
+          oneOf:
+            - properties: { questionCount: { const: 0 }, usedTurns: { const: 0 } }
+            - properties: { questionCount: { const: 1 }, usedTurns: { const: 1 } }
+            - properties: { questionCount: { const: 2 }, usedTurns: { const: 2 } }
+            - properties: { questionCount: { const: 3 }, usedTurns: { const: 3 } }
+            - properties: { questionCount: { const: 4 }, usedTurns: { const: 4 } }
+            - properties: { questionCount: { const: 5 }, usedTurns: { const: 5 } }
+            - properties: { questionCount: { const: 6 }, usedTurns: { const: 6 } }
+            - properties: { questionCount: { const: 7 }, usedTurns: { const: 7 } }
+            - properties: { questionCount: { const: 8 }, usedTurns: { const: 8 } }
+            - properties: { questionCount: { const: 9 }, usedTurns: { const: 9 } }
     Solution:
       type: object
       additionalProperties: false
       required:
         - correctAnswerId
-        - keyClueIds
+        - keyFactIds
         - explanation
       properties:
         correctAnswerId:
           type: string
           pattern: ^[a-c]$
-        keyClueIds:
+        keyFactIds:
           type: array
           minItems: 2
           maxItems: 2
           uniqueItems: true
           items:
             type: string
-            pattern: ^clue-(0[1-9]|1[0-9]|20)$
+            pattern: ^fact-[0-9]{4}$
         explanation:
           type: string
           minLength: 1

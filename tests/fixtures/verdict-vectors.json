@@ -1,137 +1,257 @@
 [
   {
     "scenario": "owner-example",
-    "reason": "ALL_SUBMITTED",
+    "reason": "ALL_COMPLETED",
+    "winner": "A",
     "A": {
       "grade": "CORRECT",
+      "questionCount": 1,
       "usedTurns": 2,
       "elapsedMs": 20000
     },
     "B": {
       "grade": "PERFECT",
+      "questionCount": 6,
       "usedTurns": 7,
       "elapsedMs": 90000
-    },
-    "winner": "B"
+    }
   },
   {
-    "scenario": "same-grade-turns-first",
-    "reason": "ALL_SUBMITTED",
+    "scenario": "two-questions-submit",
+    "reason": "ALL_COMPLETED",
+    "winner": "A",
     "A": {
-      "grade": "PERFECT",
-      "usedTurns": 4,
-      "elapsedMs": 90000
+      "grade": "CORRECT",
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 63000
     },
     "B": {
-      "grade": "PERFECT",
+      "grade": "CORRECT",
+      "questionCount": 4,
       "usedTurns": 5,
-      "elapsedMs": 20000
-    },
-    "winner": "A"
+      "elapsedMs": 12000
+    }
   },
   {
-    "scenario": "same-turns-compare-ms",
-    "reason": "ALL_SUBMITTED",
+    "scenario": "equal-turns-different-grades",
+    "reason": "ALL_COMPLETED",
+    "winner": "SHARED_FIRST",
     "A": {
       "grade": "CORRECT",
-      "usedTurns": 1,
-      "elapsedMs": 20501
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 990000
     },
     "B": {
-      "grade": "CORRECT",
-      "usedTurns": 1,
-      "elapsedMs": 20500
+      "grade": "PERFECT",
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 4000
+    }
+  },
+  {
+    "scenario": "equal-turns-different-times",
+    "reason": "ALL_COMPLETED",
+    "winner": "SHARED_FIRST",
+    "A": {
+      "grade": "PERFECT",
+      "questionCount": 3,
+      "usedTurns": 4,
+      "elapsedMs": 86400001
     },
-    "winner": "B"
+    "B": {
+      "grade": "PERFECT",
+      "questionCount": 3,
+      "usedTurns": 4,
+      "elapsedMs": 20500
+    }
   },
   {
     "scenario": "same-ms",
-    "reason": "ALL_SUBMITTED",
+    "reason": "ALL_COMPLETED",
+    "winner": "SHARED_FIRST",
     "A": {
       "grade": "CORRECT",
-      "usedTurns": 1,
-      "elapsedMs": 20500
+      "questionCount": 1,
+      "usedTurns": 2,
+      "elapsedMs": 20000
     },
     "B": {
       "grade": "CORRECT",
-      "usedTurns": 1,
-      "elapsedMs": 20500
-    },
-    "winner": "DRAW"
+      "questionCount": 1,
+      "usedTurns": 2,
+      "elapsedMs": 20000
+    }
   },
   {
-    "scenario": "both-wrong",
-    "reason": "ALL_SUBMITTED",
+    "scenario": "early-wrong-late-success",
+    "reason": "ALL_COMPLETED",
+    "winner": "B",
     "A": {
       "grade": "WRONG",
-      "usedTurns": 5,
+      "questionCount": 1,
+      "usedTurns": 2,
       "elapsedMs": 2000
     },
     "B": {
-      "grade": "WRONG",
-      "usedTurns": 2,
-      "elapsedMs": 1000
-    },
-    "winner": "DRAW"
-  },
-  {
-    "scenario": "no-correct-at-timeout",
-    "reason": "TIMEOUT",
-    "A": {
-      "grade": "WRONG",
-      "usedTurns": 2,
-      "elapsedMs": 1000
-    },
-    "B": {
-      "grade": "UNSUBMITTED",
-      "usedTurns": 0,
-      "elapsedMs": null
-    },
-    "winner": "DRAW"
-  },
-  {
-    "scenario": "correct-at-zero-turns",
-    "reason": "TIMEOUT",
-    "A": {
       "grade": "CORRECT",
+      "questionCount": 9,
       "usedTurns": 10,
-      "elapsedMs": 179999
-    },
-    "B": {
-      "grade": "UNSUBMITTED",
-      "usedTurns": 8,
-      "elapsedMs": null
-    },
-    "winner": "A"
+      "elapsedMs": 150000
+    }
   },
   {
-    "scenario": "opponent-left",
-    "reason": "FORFEIT",
+    "scenario": "both-wrong",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
     "A": {
-      "grade": "FORFEIT",
-      "usedTurns": 5,
+      "grade": "WRONG",
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 60000
+    },
+    "B": {
+      "grade": "WRONG",
+      "questionCount": 7,
+      "usedTurns": 8,
+      "elapsedMs": 10000
+    }
+  },
+  {
+    "scenario": "gave-up-then-success",
+    "reason": "ALL_COMPLETED",
+    "winner": "B",
+    "A": {
+      "grade": "GAVE_UP",
+      "questionCount": 9,
+      "usedTurns": 10,
       "elapsedMs": null
     },
     "B": {
-      "grade": "UNSUBMITTED",
+      "grade": "PERFECT",
+      "questionCount": 9,
+      "usedTurns": 10,
+      "elapsedMs": 300000
+    }
+  },
+  {
+    "scenario": "gave-up-and-wrong",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
+    "A": {
+      "grade": "GAVE_UP",
+      "questionCount": 9,
+      "usedTurns": 10,
+      "elapsedMs": null
+    },
+    "B": {
+      "grade": "WRONG",
+      "questionCount": 3,
+      "usedTurns": 4,
+      "elapsedMs": 5000
+    }
+  },
+  {
+    "scenario": "left-then-wrong",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
+    "A": {
+      "grade": "LEFT",
+      "questionCount": 2,
+      "usedTurns": 2,
+      "elapsedMs": null
+    },
+    "B": {
+      "grade": "WRONG",
+      "questionCount": 1,
+      "usedTurns": 2,
+      "elapsedMs": 22000
+    }
+  },
+  {
+    "scenario": "disconnected-then-success",
+    "reason": "ALL_COMPLETED",
+    "winner": "B",
+    "A": {
+      "grade": "DISCONNECTED",
+      "questionCount": 0,
       "usedTurns": 0,
       "elapsedMs": null
     },
-    "winner": "B"
+    "B": {
+      "grade": "CORRECT",
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 16000
+    }
   },
   {
-    "scenario": "simultaneous-forfeit",
-    "reason": "BOTH_FORFEIT",
+    "scenario": "both-left",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
     "A": {
-      "grade": "FORFEIT",
-      "usedTurns": 3,
+      "grade": "LEFT",
+      "questionCount": 9,
+      "usedTurns": 9,
       "elapsedMs": null
     },
     "B": {
-      "grade": "FORFEIT",
-      "usedTurns": 1,
+      "grade": "DISCONNECTED",
+      "questionCount": 4,
+      "usedTurns": 4,
+      "elapsedMs": null
+    }
+  },
+  {
+    "scenario": "submitted-then-disconnected",
+    "reason": "ALL_COMPLETED",
+    "winner": "A",
+    "A": {
+      "grade": "PERFECT",
+      "questionCount": 2,
+      "usedTurns": 3,
+      "elapsedMs": 10000
+    },
+    "B": {
+      "grade": "CORRECT",
+      "questionCount": 7,
+      "usedTurns": 8,
+      "elapsedMs": 200000
+    }
+  },
+  {
+    "scenario": "both-gave-up",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
+    "A": {
+      "grade": "GAVE_UP",
+      "questionCount": 9,
+      "usedTurns": 10,
       "elapsedMs": null
     },
-    "winner": "DRAW"
+    "B": {
+      "grade": "GAVE_UP",
+      "questionCount": 9,
+      "usedTurns": 10,
+      "elapsedMs": null
+    }
+  },
+  {
+    "scenario": "wrong-and-disconnected",
+    "reason": "ALL_COMPLETED",
+    "winner": "NONE",
+    "A": {
+      "grade": "WRONG",
+      "questionCount": 9,
+      "usedTurns": 10,
+      "elapsedMs": 300000
+    },
+    "B": {
+      "grade": "DISCONNECTED",
+      "questionCount": 9,
+      "usedTurns": 9,
+      "elapsedMs": null
+    }
   }
 ]

@@ -19,7 +19,7 @@ export function publicTree(root) {
       );
       const source = readFileSync(name).toString();
       assert(
-        !/SYNTHETIC_(LOCKED|PRIVATE)|LOVE_LOCAL_PASSWORD|__Host-love=|(?:keyClueIds|correctAnswerId)["']?\s*:|type["']?\s*:\s*["']KEY_EVIDENCE["']/.test(
+        !/SYNTHETIC_(LOCKED|PRIVATE)|LOVE_LOCAL_PASSWORD|GEMINI_API_KEY|generativelanguage\.googleapis\.com|__Host-love=|(?:keyClueIds|keyFactIds|correctAnswerId|aliases|facts|sanitizedQuestion)["']?\s*:|type["']?\s*:\s*["']KEY_EVIDENCE["']/.test(
           source,
         ),
         "sensitive marker in " + name,
@@ -28,6 +28,11 @@ export function publicTree(root) {
   }
   assert(existsSync(join(root, "index.html")));
   walk(root);
+}
+export function localRecord(file) {
+  return /(^|\/)(?:\.tmp\/|[^/]*\.log$)|^harness\/(?:status|log)(?:\.|\/|$)/i.test(
+    file,
+  );
 }
 function checkSources() {
   const files = execFileSync(
@@ -38,6 +43,7 @@ function checkSources() {
     .split("\0")
     .filter(Boolean);
   for (const file of files) {
+    assert(!localRecord(file), "keep private activity out of Git");
     assert(
       !/(^|\/)(PROJECT_CONTEXT\.md|\.env(?!\.example$).*|.*\.(pem|key|p12)|private\/.*)$/.test(
         file,
@@ -56,14 +62,14 @@ function checkSources() {
     if (!existsSync(file) || /\.(jar|webp)$/.test(file)) continue;
     const source = read(file);
     assert(
-      !/-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{36}/.test(
+      !/-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{36}|AIza[A-Za-z0-9_-]{35}/.test(
         source,
       ),
       "credential marker: " + file,
     );
     if (file.startsWith("frontend/"))
       assert(
-        !/tests\/fixtures|\.\.\/content\/|PRIVATE_EXPLANATION|SYNTHETIC_LOCKED|import\.meta\.env\.VITE_.*(?:SECRET|PASSWORD)/.test(
+        !/tests\/fixtures|\.\.\/content\/|PRIVATE_EXPLANATION|SYNTHETIC_LOCKED|GEMINI_API_KEY|generativelanguage\.googleapis\.com|import\.meta\.env\.VITE_.*(?:SECRET|PASSWORD|API_KEY)/.test(
           source,
         ),
         "private dependency in " + file,

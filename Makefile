@@ -1,11 +1,13 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
-export TASK PACK
+export TASK PACK SAMPLES PEAK DAILY TOKENS HIT ISSUE OFFLINE
 
-.PHONY: help setup infra down dev lint test contracts validate-content check-pack release-pack build integration e2e load verify plan graph brief
+.PHONY: help status log setup infra down dev lint test contracts validate-content check-pack release-pack build integration e2e load verify plan graph brief question-audit
 help:
-	@echo 'make setup | verify | dev | down | brief TASK=PL-01 | plan'
+	@echo 'make status | log | setup | verify | dev | down | brief TASK=PL-01 | plan'
+status log:
+	@node harness/scripts/activity.mjs $@
 setup:
 	bash harness/scripts/bootstrap.sh
 infra:
@@ -29,6 +31,8 @@ contracts:
 validate-content:
 	node harness/scripts/content.mjs
 	node --test tests/content.test.mjs
+question-audit:
+	node harness/scripts/questions.mjs
 check-pack:
 	node harness/scripts/content.mjs --pack
 release-pack:

@@ -20,4 +20,5 @@ dist/
 coverage/
 test-results/
 playwright-report/
+# .tmp/harness/ contains machine-local verification and issue observations.
 .tmp/

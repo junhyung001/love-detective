@@ -4,7 +4,11 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
-import { validatePack, webp } from "../../harness/scripts/content.mjs";
+import {
+  validatePack,
+  webp,
+  releaseMinimum,
+} from "../../harness/scripts/content.mjs";
 import { json } from "../../harness/scripts/schema.mjs";
 
 // Blank image to exercise the decoder. No incident content or real approvals.
@@ -65,11 +69,27 @@ try {
   writeFileSync(source, data);
   writeFileSync(join(root, "case-9999-v1.webp"), image);
   await validatePack(root);
-  await assert.rejects(validatePack(root, 30), /insufficient/);
+  await assert.rejects(validatePack(root, releaseMinimum), /insufficient/);
   writeFileSync(source, data + " ");
   await assert.rejects(validatePack(root), /review invalidated/);
   writeFileSync(manifest, JSON.stringify([{ ...approval, approved: false }]));
   await assert.rejects(validatePack(root), /approval missing/);
+  // Reuse a blank image only in this temporary, offline boundary test.
+  const records = [approval];
+  writeFileSync(source, data);
+  for (let i = 1; i < releaseMinimum; i++) {
+    const id = "case-" + String(9999 - i);
+    const variant = data.replaceAll("case-9999", id);
+    writeFileSync(join(root, id + ".json"), variant);
+    writeFileSync(join(root, id + "-v1.webp"), image);
+    records.push({ ...approval, caseId: id, jsonSha256: sha(variant) });
+    writeFileSync(manifest, JSON.stringify(records));
+    if (records.length === 9)
+      await assert.rejects(validatePack(root, releaseMinimum), /insufficient/);
+  }
+  assert.equal(records.length, 10);
+  await validatePack(root, releaseMinimum);
+  console.log("Synthetic pack boundary: 9 rejected, 10 accepted");
   console.log(
     "Temporary QA record: offline image decode, change detection and approval gates OK",
   );
