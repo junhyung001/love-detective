@@ -21,6 +21,7 @@ make dev
 |---|---|
 |`make status`, `make status OFFLINE=1`|현재 이슈·PR과 로컬 검증 확인. 네트워크 없이 마지막 확인 시각과 상태도 조회 가능|
 |`make log`, `make log ISSUE=1`|로컬 검증·상태 이력과 Git에서 버전 관리한 하네스 변경을 확인|
+|`make hooks`, `make git-check`|기존 훅을 보존하며 로컬 커밋 제목 검사 설치, 원격 이력과 작업 브랜치·커밋 검증|
 |`make infra`, `make down`|루프백 PostgreSQL 15432, Redis 16379 기동·종료|
 |`make lint`, `make contracts`|계획·보안 표식·포맷·타입과 REST/이벤트 검사|
 |`make validate-content`|합성 사건 검증. 실자료는 [비공개 절차](content/PIPELINE.md) 사용|
@@ -36,7 +37,7 @@ make dev
 
 ## 하네스의 버전과 기록
 
-하네스 구조와 검증 코드는 저장소에서 함께 관리한다. 작업 단계의 기준은 GitHub 이슈다. `make status`는 브랜치 번호를 읽어 공개 이슈와 PR을 조회하며 main에서는 `make status ISSUE=1`처럼 지정한다. `make verify`가 남긴 실행 이력과 마지막 상태 관측은 이 기기의 `.tmp/harness/events.jsonl`에만 저장한다. 파일이나 커밋이 달라지면 이전 결과는 STALE이다. [상태 읽는 법과 인계](harness/WORKFLOW.md)를 참고한다.
+하네스 구조와 검증 코드는 저장소에서 함께 관리한다. 작업 단계의 기준은 GitHub 이슈다. `make status`는 브랜치 번호를 읽어 공개 이슈와 PR을 조회하며 main·develop에서는 `make status ISSUE=1`처럼 지정한다. `make verify`가 남긴 실행 이력과 마지막 상태 관측은 이 기기의 `.tmp/harness/events.jsonl`에만 저장한다. 파일이나 커밋이 달라지면 이전 결과는 STALE이다. [상태 읽는 법과 인계](harness/WORKFLOW.md)를 참고한다.
 
 ## 개발 지도
 
@@ -46,4 +47,8 @@ make dev
 - [계약과 오류](docs/contracts/PROTOCOL.md) · [보안](docs/engineering/SECURITY.md) · [시험 범위](docs/engineering/TESTING.md)
 - [일정·승인표](docs/operations/RELEASE.md) · [비용](docs/operations/COST.md) · [지표](docs/operations/METRICS.md) · [배포·복구](docs/operations/RUNBOOK.md) · [인스타그램 계획](docs/operations/MARKETING.md)
 
-**협업 순서** GitHub 이슈 → 이슈 번호가 있는 브랜치 → 지정 범위 작업과 검증 → 연결한 PR → 소유자 직접 검수. 운영 배포는 별도 승인이다. 원본 기획 입력, .env, 실사용 비공개 콘텐츠는 공개 저장소에서 제외한다.
+## 협업 순서
+
+GitHub 이슈를 먼저 생성한다. [브랜치와 커밋 규칙](harness/WORKFLOW.md)에 따라 일반 작업은 `develop`에서 분기해 `develop`으로 PR을 연다. 예를 들어 `feat/23-guest-session`에서 `feat: 게스트 세션 발급 (#23)`으로 커밋한다. `git fetch origin` 후 `make git-check`와 `make verify`를 실행한다.
+
+검수된 `develop`의 `release/*`와 `main`에서 분기한 `hotfix/*`만 `main` 대상으로 제안한다. 긴급 수정은 `sync/*`를 통해 `develop`으로 되돌려 반영한다. 소유자가 PR을 직접 검수하고 운영 배포는 별도로 승인한다. 원본 기획 입력, .env, 실사용 비공개 콘텐츠는 공개 저장소에서 제외한다.

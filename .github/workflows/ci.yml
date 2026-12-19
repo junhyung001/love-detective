@@ -1,10 +1,10 @@
 name: Harness
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, edited, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
@@ -30,6 +31,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node harness/scripts/issue.mjs
+      - name: Check PR target, ancestry and commit titles
+        if: github.event_name == 'pull_request'
+        run: node harness/scripts/commits.mjs --pr
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin

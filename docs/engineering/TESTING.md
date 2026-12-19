@@ -6,12 +6,13 @@
 
 |명령|보장하는 범위|보장하지 않는 것|
 |---|---|---|
-|make status, make log|이슈·PR 연결, 상태 관측과 현재 파일별 검증 결과, 로컬 기록·Git 변경 이력|승인·병합, 모든 원격 변경의 자동 추적|
+|make hooks, make git-check|작업 브랜치, 대상 이력, 신규 커밋 제목·이슈 번호, 출시·긴급 수정·재통합 경계. PR CI는 제목·본문과 선행 이슈도 대조한다.|원격 push 거부, 최초 분기 시각 증명, 소유자 승인|
+|make status, make log|이슈·PR 연결과 대상, 상태 관측과 현재 파일별 검증 결과, 로컬 기록·Git 변경 이력|승인·병합, 모든 원격 변경의 자동 추적|
 |make lint, make plan|문서 경로·금지 파일 패턴·CI/Compose 제한, 작업 순서·P0 연결, 포맷·타입·셸 문법|모든 비밀 탐지, 자연어 일치, 브랜치 보호 설정|
 |make contracts|OpenAPI/AsyncAPI 표준 파서, DTO·예시·권한 선언, 통신 규약, 분석 이벤트 허용 목록|실제 HTTP·STOMP 처리|
 |make validate-content|2020-12 스키마와 합성 JSON 의미 검사, WebP 컨테이너|실사건 승인·정답 논리|
 |make question-audit|개인 입력이 없는 표본의 정확 적중률·정밀도·오탐과 무료 한도 시나리오|실제 자연어 분류·한국어 품질·운영 호출량|
-|make test|Node 하네스 검사와 JUnit 환경 제약. 임시 저장소에서 검증 실패·파일 변경·기록 격리·잘못된 DONE 차단까지 검사|게임 규칙 구현의 정확성|
+|make test|Node 하네스 검사와 JUnit 환경 제약. 임시 저장소에서 검증 실패·파일 변경·기록 격리·잘못된 DONE 차단과 커밋 훅·출시·긴급 수정·재통합 검사|게임 규칙 구현의 정확성|
 |make build|TypeScript·정적 번들·유출 표식, Gradle bootJar|운영 최적화|
 |make integration|로컬 Spring 상태와 지표, PG 임시 PK 롤백, Redis Lua 임시 키 100회 증가(동시 작업자 10)|게임 원자성·실패 복구|
 |make e2e|Chromium 별도 컨텍스트 2개, 360/1280px 셸 표시·외부 요청 차단·합성 WebP 디코딩과 임시 묶음 승인·변경 감지|실제 게임 E2E·실기기|

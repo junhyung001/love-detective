@@ -80,6 +80,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         t.id + " " + t.title + " / " + t.priority + " / " + t.req,
         "먼저 GitHub 이슈 URL과 기준 SHA를 확인한다. 계획 ID는 이슈 번호가 아니다.",
         "make status와 make log로 이전 검증과 변경을 확인한다. 개인 기록은 커밋하지 않는다.",
+        "일반 작업은 develop에서 분기해 develop으로 PR. release·hotfix는 main 대상, sync는 develop 대상이다.",
+        "커밋·PR 제목은 type: 요약 (#이슈번호). git fetch origin 후 make git-check로 확인한다.",
         "의존 PR 병합 확인: " + (t.needs.join(", ") || "없음"),
         "담당: " + t.role + " / 허용 범위: " + plan.roles[t.role],
         ...(["Backend", "Frontend"].includes(t.role)

@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-import { branchIssue, checkIssue } from "./issue.mjs";
+import { branchIssue, checkIssue, checkIssueLink } from "./issue.mjs";
 
 const repo = "junhyung001/love-detective";
 const journal = ".tmp/harness/events.jsonl";
@@ -107,7 +107,6 @@ export function observation(number, issue, pulls) {
   const candidates = pulls.filter(
     (p) =>
       p.head?.repo?.full_name === repo &&
-      p.base?.ref === "main" &&
       branchIssue(p.head?.ref) === String(number),
   );
   const pull = candidates[0];
@@ -118,7 +117,16 @@ export function observation(number, issue, pulls) {
         ["open", "closed"].includes(pull.state),
     );
     try {
-      checkIssue(pull, issue);
+      // Only the already merged bootstrap PR predates the two-branch rules.
+      const bootstrap =
+        number === 1 &&
+        pull.number === 2 &&
+        pull.state === "closed" &&
+        pull.merged_at &&
+        pull.base?.ref === "main" &&
+        pull.head.ref === "chore/1-development-harness";
+      if (bootstrap) checkIssueLink(pull, issue);
+      else checkIssue(pull, issue);
     } catch {
       phase = "CHECK_REQUIRED";
     }
@@ -139,6 +147,7 @@ export function observation(number, issue, pulls) {
     state: issue.state,
     pr: pull?.number ?? null,
     prState,
+    base: ["main", "develop"].includes(pull?.base?.ref) ? pull.base.ref : null,
     head: pull?.head.sha ?? null,
   };
 }
@@ -159,7 +168,6 @@ export async function observe(number, branch, request = github) {
   assert(positive(number));
   const params = new URLSearchParams({
     state: "all",
-    base: "main",
     per_page: "100",
   });
   if (branchIssue(branch) === String(number))
@@ -184,6 +192,7 @@ function validate(row) {
         ["open", "closed"].includes(row.state),
     );
     assert(["open", "closed", "merged", "unknown"].includes(row.prState));
+    assert(row.base == null || ["main", "develop"].includes(row.base));
     assert(
       row.pr === null ? row.head === null : positive(row.pr) && sha(row.head),
     );
@@ -233,7 +242,13 @@ function describe(row) {
       row.phase +
       " / " +
       (row.pr
-        ? "PR #" + row.pr + " " + row.prState + " " + row.head.slice(0, 12)
+        ? "PR #" +
+          row.pr +
+          " " +
+          row.prState +
+          " " +
+          row.head.slice(0, 12) +
+          (row.base ? " → " + row.base : "")
         : "PR 미확인")
     );
   return (
