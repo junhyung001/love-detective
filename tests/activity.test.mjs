@@ -32,7 +32,8 @@ const pr = {
     ref: "chore/1-harness",
     sha: "a".repeat(40),
   },
-  base: { ref: "main" },
+  base: { ref: "develop" },
+  title: "chore: 개발 하네스 정리 (#1)",
   body: "Closes #1\nprivate-content",
   state: "open",
   created_at: "2026-12-13T00:00:00Z",
@@ -52,9 +53,11 @@ test("status uses only the matching earlier issue and PR, without copying bodies
     state: "open",
     pr: 2,
     prState: "open",
+    base: "develop",
     head: pr.head.sha,
   });
   assert.equal(paths.length, 2);
+  assert.doesNotMatch(paths[1], /base=/);
   assert.match(paths[1], /^pulls\?.*head=junhyung001%3Achore%2F1-harness/);
   assert.throws(() => observation(1, { ...issue, pull_request: {} }, []));
   assert.throws(() => observation(2, issue, []));
@@ -213,4 +216,42 @@ test("isolated verify records only outcomes and failure stage, with no output or
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("status distinguishes main hotfixes, develop work, invalid targets and the historical bootstrap", () => {
+  const main = { ref: "main" };
+  const hotfix = {
+    ...pr,
+    base: main,
+    head: { ...pr.head, ref: "hotfix/1-session" },
+  };
+  assert.equal(observation(1, issue, [hotfix]).base, "main");
+  assert.equal(observation(1, issue, [hotfix]).phase, "VERIFY");
+  for (const base of [main, { ref: "devlop" }])
+    assert.equal(
+      observation(1, issue, [{ ...pr, base }]).phase,
+      "CHECK_REQUIRED",
+    );
+  assert.equal(observation(1, issue, [pr, hotfix]).phase, "CHECK_REQUIRED");
+  const old = {
+    ...pr,
+    title: "Initial review",
+    base: main,
+    state: "closed",
+    merged_at: "2026-12-18",
+    head: {
+      ...pr.head,
+      ref: "chore/1-development-harness",
+      sha: "c".repeat(40),
+    },
+  };
+  assert.equal(observation(1, issue, [old]).phase, "VERIFY");
+  assert.equal(
+    observation(1, issue, [{ ...old, body: "Closes #99" }]).phase,
+    "CHECK_REQUIRED",
+  );
+  assert.equal(
+    observation(1, issue, [{ ...old, number: 5 }]).phase,
+    "CHECK_REQUIRED",
+  );
 });
